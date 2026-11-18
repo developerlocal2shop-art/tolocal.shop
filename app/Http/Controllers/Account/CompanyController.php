@@ -3048,7 +3048,7 @@ class CompanyController extends Controller
                 $imagePath = "images/directory/{$imageName}.webp";
 
                 $image = Image::make($company_icon->getRealPath())
-                    ->resize(25, 25, function ($constraint) {
+                    ->resize(180, 180, function ($constraint) {
                         $constraint->aspectRatio();
                         $constraint->upsize();
                     })

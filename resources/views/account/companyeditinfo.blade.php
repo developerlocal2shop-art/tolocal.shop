@@ -687,7 +687,7 @@
 
                                             <div class="col-md-3" style="border: 1px solid #ccc;">
                                                 <div class="form-group mb-4">
-                                                    <label class="col-md-12 p-0">Company Fab Icon (size: 50 * 50)</label>
+                                                    <label class="col-md-12 p-0">Company Fab Icon (size: 180 * 180)</label>
                                                     <div class="col-md-12 border-bottom p-0">
                                                     <input type="file" class="form-control" name="company_icon" id="company_icon">
                                                     </div>

@@ -6,8 +6,10 @@
         <meta name="csrf-token" content="{{ csrf_token() }}">
     @if (request()->routeIs('listing.details'))
         @php
+
             $vendorAppName = data_get($data, 'mainDirectoryDetails.title', 'ToLocal.shop');
-            $vendorAppLogo = data_get($data, 'mainDirectoryDetails.company_logo');
+            $vendorAppLogo = data_get($data, 'mainDirectoryDetails.company_icon');
+
             $vendorImageBase = (string) env('IMAGE_PATH', '');
             $vendorAppIcon = !empty($vendorAppLogo)
                 ? (preg_match('/^https?:\/\//i', $vendorImageBase)
