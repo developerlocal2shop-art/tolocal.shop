@@ -2238,7 +2238,7 @@
                         <details class="listing-claim-card" aria-labelledby="listing-claim-title">
                             <summary class="listing-claim-card__heading">
                                 <span class="listing-claim-card__icon" aria-hidden="true"><i class="fa fa-check-circle"></i></span>
-                                <span class="listing-claim-card__title" id="listing-claim-title">Incorrect or incomplete information?</span>
+                                <span class="listing-claim-card__title" id="listing-claim-title">Incorrect or incomplete information on all not claimed also</span>
                                 <span class="listing-claim-card__toggle listing-claim-card__toggle--more">See more</span>
                                 <span class="listing-claim-card__toggle listing-claim-card__toggle--less">See less</span>
                             </summary>

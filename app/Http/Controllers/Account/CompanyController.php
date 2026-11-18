@@ -3035,6 +3035,29 @@ class CompanyController extends Controller
                 Diectory::where('id', $id)->update(['company_logo' => $imagePath]);
             }
 
+            if ($request->hasFile('company_icon')) {
+                $company_icon = $request->file('company_icon');
+                $ext = strtolower($company_icon->getClientOriginalExtension());
+
+                $allowed = ['jpeg', 'jpg', 'png', 'gif', 'bmp', 'jfif'];
+                if (!in_array($ext, $allowed)) {
+                    return redirect()->back()->with('errorimg', 'Images must be an extension of JPG, JPEG, PNG, GIF.');
+                }
+
+                $imageName = Helper::getSeoUrl(time() . pathinfo($company_icon->getClientOriginalName(), PATHINFO_FILENAME));
+                $imagePath = "images/directory/{$imageName}.webp";
+
+                $image = Image::make($company_icon->getRealPath())
+                    ->resize(25, 25, function ($constraint) {
+                        $constraint->aspectRatio();
+                        $constraint->upsize();
+                    })
+                    ->stream('webp', 100);
+                Storage::disk('images')->put("directory/{$imageName}.webp", $image);
+                Diectory::where('id', $id)->update(['company_icon' => $imagePath]);
+
+            }
+
             /* Directory Category Ends */
             /* Directory Trademark Starts */
             $trademark = $request->input('trademark');

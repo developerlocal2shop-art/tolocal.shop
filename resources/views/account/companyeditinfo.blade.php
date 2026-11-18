@@ -200,6 +200,112 @@
             padding: 16px;
         }
     }
+    #basic {
+        padding: 20px;
+        background: #f8fafc;
+        border: 1px solid #e6eaf0;
+        border-radius: 12px;
+    }
+    #basic > .nav-tabs {
+        gap: 6px;
+        padding: 8px 12px 0;
+        background: #fff;
+        border: 1px solid #e4e7ec;
+        border-bottom: 0;
+        border-radius: 10px 10px 0 0;
+    }
+    #basic > .nav-tabs .nav-link {
+        padding: 10px 16px;
+        color: #475467;
+        font-weight: 600;
+        border: 0;
+        border-radius: 7px 7px 0 0;
+        transition: color .2s ease, background-color .2s ease;
+    }
+    #basic > .nav-tabs .nav-link:hover {
+        color: #203864;
+        background: #f2f4f7;
+    }
+    #basic > .nav-tabs .nav-link.active {
+        color: #203864;
+        background: #eef3fb;
+        box-shadow: inset 0 -2px 0 #203864;
+    }
+    #basic > .tab-content.cust-tab-cont {
+        padding: 24px;
+        background: #fff;
+        border: 1px solid #e4e7ec;
+        border-radius: 0 0 10px 10px;
+    }
+    #basic .form-group {
+        margin-bottom: 22px;
+    }
+    #basic .form-group > label {
+        margin-bottom: 8px;
+        color: #344054;
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1.5;
+    }
+    #basic .form-group .border-bottom {
+        border: 0 !important;
+    }
+    #basic .form-group .form-control:not([type="color"]):not([type="file"]) {
+        min-height: 44px;
+        padding: 10px 12px !important;
+        color: #344054;
+        background: #fff;
+        border: 1px solid #d0d5dd !important;
+        border-radius: 8px;
+        box-shadow: none;
+        transition: border-color .2s ease, box-shadow .2s ease;
+    }
+    #basic .form-group textarea.form-control {
+        min-height: 120px;
+        resize: vertical;
+    }
+    #basic .form-group .form-control:focus {
+        border-color: #5273a5 !important;
+        box-shadow: 0 0 0 3px rgba(32, 56, 100, .12);
+    }
+    #basic .form-group input[type="color"],
+    #basic .form-group input[type="file"] {
+        min-height: 44px;
+        padding: 6px !important;
+        border: 1px solid #d0d5dd !important;
+        border-radius: 8px;
+    }
+    #basic .row > [class*="col-"][style*="border"] {
+        padding: 14px;
+        border-color: #e4e7ec !important;
+        border-radius: 10px;
+    }
+    #basic img {
+        max-width: 100%;
+        height: auto;
+        object-fit: contain;
+    }
+    #basic .text-danger {
+        display: block;
+        margin-top: 5px;
+        font-size: 12px;
+    }
+    #basic #listsubmit-basic {
+        min-width: 140px;
+        margin-top: 8px;
+        padding: 10px 20px;
+        font-weight: 600;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(32, 56, 100, .16);
+    }
+    @media (max-width: 767.98px) {
+        #basic {
+            padding: 12px;
+        }
+        #basic > .tab-content.cust-tab-cont {
+            padding: 16px;
+        }
+    }
 </style>
 <div class="sub_header_in sticky_header filter_sub_blue_header">
     <div class="container">
@@ -548,9 +654,10 @@
 
                                         </div>
                                         <div class="row">
-                                            <div class="col-md-3">
+
+                                            <div class="col-md-2" style="border: 1px solid #ccc;">
                                                 <div class="form-group mb-4">
-                                                    <label class="col-md-12 p-0">Company Header's Color</label>
+                                                    <label class="col-md-12 p-0"> Header's Color</label>
                                                     <div id="cp5c" class="col-md-12 border-bottom p-0 input-group">
                                                     <input type="color" class="form-control input-lg" value="{{ $basicData->company_color }}" name="company_color" id="company_color">
                                                     <span class="input-group-append">
@@ -560,9 +667,8 @@
                                                 </div>
                                                 <span class="text-danger">@error('company_logo'){{$message}} @enderror</span>
                                             </div>
-                                            <div class="col-md-1">
-                                            </div>
-                                            <div class="col-md-4">
+
+                                            <div class="col-md-3" style="border: 1px solid #ccc;">
                                                 <div class="form-group mb-4">
                                                     <label class="col-md-12 p-0">Company Logo (size: 350 * 100)</label>
                                                     <div class="col-md-12 border-bottom p-0">
@@ -571,13 +677,35 @@
                                                 </div>
                                                 <span class="text-danger">@error('company_logo'){{$message}} @enderror</span>
                                             </div>
-                                            <div class="col-md-3">
+                                            <div class="col-md-2" style="border: 1px solid #ccc;">
                                                 @if (!empty($basicData->company_logo))
                                                 <img src="{{env('IMAGE_PATH').''.$basicData->company_logo }}" width="130px">
                                                 @else
                                                 <img src="{{ asset('assets/images/comp.jpg') }}" width="130px" alt="" >
                                                 @endif
                                             </div>
+
+                                            <div class="col-md-3" style="border: 1px solid #ccc;">
+                                                <div class="form-group mb-4">
+                                                    <label class="col-md-12 p-0">Company Fab Icon (size: 50 * 50)</label>
+                                                    <div class="col-md-12 border-bottom p-0">
+                                                    <input type="file" class="form-control" name="company_icon" id="company_icon">
+                                                    </div>
+                                                </div>
+                                                <span class="text-danger">@error('company_icon'){{$message}} @enderror</span>
+                                            </div>
+                                            <div class="col-md-2" style="border: 1px solid #ccc;">
+                                                @if (!empty($basicData->company_icon))
+                                                <img src="{{env('IMAGE_PATH').''.$basicData->company_icon }}" style="border: 1px solid #ccc; padding: 10px; margin: 25px 45px;">
+                                                @else
+                                                <img src="{{ asset('assets/images/comp.jpg') }}" width="130px" alt="" >
+                                                @endif
+                                            </div>
+
+                                            <div class="col-md-12">
+                                                <hr>
+                                            </div>
+
                                         </div>
 
                                             <div class="row">

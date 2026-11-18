@@ -63,14 +63,14 @@ class Listing extends Controller
     public function vendorManifest($slug)
     {
         $vendor = DB::table('directory')
-            ->select('slug', 'title', 'company_logo', 'company_color', 'deleted')
+            ->select('slug', 'title', 'company_logo', 'company_icon', 'company_color', 'deleted')
             ->where('slug', $slug)
             ->first();
 
         abort_if(!$vendor || $vendor->deleted == 1, 404);
 
         $vendorUrl = route('listing.details', ['id' => $vendor->slug]);
-        $imagePath = trim((string) $vendor->company_logo, '/');
+        $imagePath = trim((string) $vendor->company_icon??$vendor->company_logo, '/');
 
         if ($imagePath === '') {
             $iconUrl = asset('assets/client/images/favicon.jpg');
@@ -631,6 +631,7 @@ class Listing extends Controller
             ->join('directory', 'directory.id', '=', 'viewed_listings_counters.directory_id')
             ->join('directory_location', 'directory.id', '=', 'directory_location.directory_id')
             ->groupBy("viewed_listings_counters.directory_id")
+            ->where('directory.status', 'Active')
             ->orderby('distance', 'asc');
 
             if(session('distance')){
@@ -1084,6 +1085,7 @@ class Listing extends Controller
             ->join('directory', 'directory.id', '=', 'viewed_listings_counters.directory_id')
             ->groupBy("viewed_listings_counters.directory_id")
             ->orderBy("occurence", "desc")
+            ->where('directory.status', 'Active')
             ->get()->take(10);
 
 		$pDirectorySubCatData  = DB::table('directory')->select('directory.*', 'diry_cat.category_id AS dir_cat_id', 'diry_tags.*')
@@ -1357,6 +1359,7 @@ class Listing extends Controller
                 )
                     ->selectRaw("COUNT(lc_viewed_listings_counters.directory_id) as occurence, lc_viewed_listings_counters.directory_id")
                     ->join('directory', 'directory.id', '=', 'viewed_listings_counters.directory_id')
+                    ->where('directory.status', 'Active')
                     ->join('directory_location', 'directory.id', '=', 'directory_location.directory_id')
                     ->groupBy("viewed_listings_counters.directory_id")
                     ->orderby('distance', 'asc')
@@ -3030,6 +3033,7 @@ class Listing extends Controller
             ->join('directory', 'directory.id', '=', 'viewed_listings_counters.directory_id')
             ->join('directory_location', 'directory.id', '=', 'directory_location.directory_id')
             ->groupBy("viewed_listings_counters.directory_id")
+            ->where('directory.status', 'Active')
             // ->orderBy("occurence", "desc")
             ->orderby('distance', 'asc')
             //->having('distance', '<', 2000)
