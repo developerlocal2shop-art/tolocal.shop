@@ -524,7 +524,7 @@ if(preg_match('/(android|bb\d+|meego).+mobile|avantgo|bada\/|blackberry|blazer|c
 
         $('#dir_btn, #product_btn').on('click', function(){
             $('#AJloader').show();
-            //$('#loader').show();
+            $('#loader').show();
         });
 
         setTimeout(function(){

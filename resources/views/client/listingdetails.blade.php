@@ -1556,7 +1556,7 @@
                         </div>
                     <?php } ?>
 
-                   @if(count($data['blogData']) > 0)
+                    @if(count($data['blogData']) > 0)
                      <hr>
                     <section class="container-fluid sec-bg adevertiseDatad listing-blogs-section" aria-labelledby="listing-blogs-title">
                         <div class="listing-blogs-heading">
