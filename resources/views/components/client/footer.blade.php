@@ -580,6 +580,14 @@ function initializeGoogleMaps() {
     $(document).ready(function() {
 
         $("#loader").fadeOut("slow");
+        var $categorySelect = $('#cat_list');
+        if ($categorySelect.length) {
+            if ($categorySelect.next('.nice-select').length) {
+                $categorySelect.niceSelect('destroy');
+            }
+            $categorySelect.select2({ width: '100%' });
+        }
+
         $('.sk_fade').on('click', function() {
             $('.AJloader').show();
             setTimeout(

@@ -2234,25 +2234,31 @@
                         </div>
                     </div>
 
-                    @if($data['mainDirectoryDetails']->claim_contact == 'yes')
-                        <details class="listing-claim-card" aria-labelledby="listing-claim-title">
+
+                        <details class="listing-claim-card" aria-labelledby="listing-claim-title" @if($data['mainDirectoryDetails']->claim_contact == 'yes') open @endif>
                             <summary class="listing-claim-card__heading">
                                 <span class="listing-claim-card__icon" aria-hidden="true"><i class="fa fa-check-circle"></i></span>
-                                <span class="listing-claim-card__title" id="listing-claim-title">Incorrect or incomplete information on all not claimed also</span>
+                                <span class="listing-claim-card__title" id="listing-claim-title">
+                                    Incorrect or false content? Not an active member yet?
+                                </span>
                                 <span class="listing-claim-card__toggle listing-claim-card__toggle--more">See more</span>
                                 <span class="listing-claim-card__toggle listing-claim-card__toggle--less">See less</span>
                             </summary>
-                            <div class="listing-claim-card__content">
-                                <p>Contact us at info@tolocal.shop Take control of this page if you run the business.</p>
-                                <p> Provide your email address, mobile number, and organization registration number via info@tolocal.shop </p>
-                                <p> We will help you set up an advantageous membership tailored to your needs. </p>
+
+                            <div class="listing-claim-card__content" >
+                                <p>Do you run the business and want to take control of this page? We offer an affordable active membership, tailored to your needs.
+Please send your email address, mobile number, and the company’s organization number to our email address.</p>
+                                <p> Is there incorrect, incomplete, or harmful content on the page? Get in touch and let us know! </p>
+
+
                                 <a class="listing-claim-card__button" href="mailto:info@tolocal.shop">
                                     <i class="fa fa-envelope" aria-hidden="true"></i>
                                     info@tolocal.shop
                                 </a>
                             </div>
+
                         </details>
-                    @endif
+
 
                 <?php
                 $user = auth()->guard('web')->check();
