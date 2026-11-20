@@ -80,7 +80,9 @@
                 <img src="{{ asset('assets/client/images/dark_logo.webp') }}" width="165" height="35" alt="" class="logo_sticky">
 
             </a>
-            <p id="city_name" class="logo_city_name"> {{ session()->get('filter_city') }}</p>
+            <p id="city_name" class="logo_city_name">
+                {{ in_array(session('location_selection_source'), ['manual', 'global'], true) ? session('filter_city') : (session('current_city') ?: session('filter_city')) }}
+            </p>
         </div>
         <x-Clientmenu/>
     </header>
@@ -117,7 +119,7 @@
                                     <i class="fa fa-microphone" style="color: #fe0536;" aria-hidden="true" id="start-recording"></i>
                                 </div>
                                 <div class="col-lg-2">
-                                    <?php $categoryAll = Helper::getAllCategory(); ?>
+                                    <?php $categoryAll = Helper::getAllParentCategory(); ?>
                                     <select class="wide" name="cat" id="cat_list">
                                         <option value="all">{{__("message.header_search_catogory_text")}}</option>
                                         <?php foreach($categoryAll as $row){ ?>

@@ -82,8 +82,6 @@ class Pages extends Controller
             Session::put('countrynamecode', $countryNameCode);
         }
 
-        $latitude  = session('latitude');
-        $longitude = session('logitude');
         $city_name = $request->get('city');
 
         //dd($city_name, $latitude, $longitude, $defaultLatitude, $defaultLongitude);
@@ -96,7 +94,16 @@ class Pages extends Controller
                 'filter_city'   => $city_name,
                 'url_latitude'  => $latitude,
                 'url_longitude' => $longitude,
+                'location_selection_source' => strtolower($city_name) === 'globally' ? 'global' : 'manual',
             ]);
+        } elseif (
+            session('location_selection_source') === 'manual'
+            && session()->has('url_city_name')
+            && is_numeric(session('url_latitude'))
+            && is_numeric(session('url_longitude'))
+        ) {
+            $latitude = session('url_latitude');
+            $longitude = session('url_longitude');
         } elseif ($request->ajax()) {
             $latitude  = $request->lati;
             $longitude = $request->long;
@@ -104,12 +111,15 @@ class Pages extends Controller
                 'latitude' => $latitude,
                 'logitude' => $longitude,
             ]);
-        } elseif (session()->has('latitude_city')) {
+        } elseif (
+            session('location_selection_source') === 'manual'
+            && session()->has('latitude_city')
+        ) {
             $latitude  = session('latitude_city');
             $longitude = session('logitude_city');
         }else{
-            $latitude  = $defaultLatitude;
-            $longitude = $defaultLongitude;
+            $latitude = session('latitude', $defaultLatitude);
+            $longitude = session('logitude', $defaultLongitude);
         }
 
         $latitude = trim((string) $latitude, "'\" ");
@@ -163,9 +173,7 @@ class Pages extends Controller
                 'dt_trans.description as dtr_description',
                 'directory_location.latitude',
                 'directory_location.longitude',
-                DB::raw("6371 * acos(cos(radians(" . $latitude . "))
-                                        * cos(radians(latitude)) * cos(radians(longitude) - radians(" . $longitude . "))
-                                        + sin(radians(" . $latitude . ")) * sin(radians(latitude))) AS distance"),
+                Helper::haversineDistanceExpression($latitude, $longitude),
             )
             ->where('deleted', '0')
             ->leftjoin('directory_location', 'd.id', '=', 'directory_location.directory_id')
@@ -461,17 +469,23 @@ class Pages extends Controller
             $latitude = (float) $latitude;
             $longitude = (float) $longitude;
         } else {
-            $latitude = $request->session()->get('latitude_city')
-                ?? $request->session()->get('latitude')
-                ?? '57.107118';
-            $longitude = $request->session()->get('logitude_city')
-                ?? $request->session()->get('logitude')
-                ?? '12.252091';
+            $cityCoordinates = Helper::getDirectoryCoordinatesByCity($city_name);
+            if ($cityCoordinates) {
+                $latitude = $cityCoordinates['latitude'];
+                $longitude = $cityCoordinates['longitude'];
+            } else {
+                $latitude = $request->session()->get('latitude_city')
+                    ?? $request->session()->get('latitude')
+                    ?? '57.107118';
+                $longitude = $request->session()->get('logitude_city')
+                    ?? $request->session()->get('logitude')
+                    ?? '12.252091';
 
-            $getLatLog = $this->get_lat_long($city_name);
-            if (isset($getLatLog[0], $getLatLog[1])) {
-                $latitude = $getLatLog[0];
-                $longitude = $getLatLog[1];
+                $getLatLog = $this->get_lat_long($city_name);
+                if (isset($getLatLog[0], $getLatLog[1])) {
+                    $latitude = $getLatLog[0];
+                    $longitude = $getLatLog[1];
+                }
             }
         }
         $request->session()->forget('latitude_city');
@@ -489,8 +503,56 @@ class Pages extends Controller
         $request->session()->put('url_longitude', $longitude);
         $request->session()->put('filter_city', $city_name);
         $request->session()->put('getcountryname', $getCountryByCityName);
+        $request->session()->put(
+            'location_selection_source',
+            strtolower((string) $city_name) === 'globally' ? 'global' : 'manual'
+        );
 
         return response()->json($city_name);
+    }
+
+    public function setLocationSession(Request $request)
+    {
+        $validated = $request->validate([
+            'latitude' => 'required|numeric|between:-90,90',
+            'longitude' => 'required|numeric|between:-180,180',
+        ]);
+
+        $latitude = (float) $validated['latitude'];
+        $longitude = (float) $validated['longitude'];
+        $manualCity = session('location_selection_source') === 'manual';
+        $globalSelection = session('location_selection_source') === 'global';
+        $activeLatitude = $manualCity
+            ? session('url_latitude', session('latitude_city'))
+            : session('latitude');
+        $activeLongitude = $manualCity
+            ? session('url_longitude', session('logitude_city'))
+            : session('logitude');
+        $locationChanged = !is_numeric($activeLatitude)
+            || !is_numeric($activeLongitude)
+            || round((float) $activeLatitude, 3) !== round($latitude, 3)
+            || round((float) $activeLongitude, 3) !== round($longitude, 3);
+        $previousCity = session('current_city');
+        $currentCity = $previousCity;
+
+        if (!$manualCity && !$globalSelection && ($locationChanged || !$currentCity)) {
+            $currentCity = Helper::getNearestDirectoryCity($latitude, $longitude);
+            if ($currentCity) {
+                $request->session()->put('current_city', $currentCity);
+            } else {
+                $request->session()->forget('current_city');
+            }
+        }
+
+        $request->session()->put([
+            'latitude' => $latitude,
+            'logitude' => $longitude,
+        ]);
+
+        return response()->json([
+            'reload' => !$manualCity && ($locationChanged || (!$globalSelection && $currentCity !== $previousCity)),
+            'city_name' => !$manualCity && !$globalSelection ? $currentCity : null,
+        ]);
     }
 
 
@@ -552,6 +614,11 @@ class Pages extends Controller
 
     function getLatLongByCity($city)
     {
+        $directoryCoordinates = Helper::getDirectoryCoordinatesByCity($city);
+        if ($directoryCoordinates) {
+            return $directoryCoordinates;
+        }
+
         //dd($city);
         try {
             $city = urlencode($city);

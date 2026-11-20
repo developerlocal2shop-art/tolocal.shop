@@ -63,72 +63,62 @@ if(in_array("rydholms-dammodehus", $currenturl)){
 
 <script type="text/javascript" @if(Request::is('/')) defer @endif>
 
+var locationRequestStarted = false;
+
 function showPosition() {
-
-    if (navigator.geolocation) {
-        navigator.geolocation.getCurrentPosition(
-            function (position) {
-                var positionInfo1 = position.coords.latitude;
-                var positionInfo2 = position.coords.longitude;
-                document.getElementById("lati").value = positionInfo1;
-                document.getElementById("long").value = positionInfo2;
-                setCookie('latitude', positionInfo1, 7);
-                setCookie('longitude', positionInfo2, 7);
-
-                var geocoder = new google.maps.Geocoder();
-                var latlng = new google.maps.LatLng(positionInfo1, positionInfo2);
-
-                geocoder.geocode({ location: latlng }, function (results, status) {
-                    var session_city = "{{ session()->get('filter_city') }}";
-
-                    if (!session_city || session_city === 'Not found') {
-                        if (status === google.maps.GeocoderStatus.OK && results) {
-                            // Get city from results
-                            let city;
-                            for (let i = 0; i <= 2; i++) {
-                                if (results[i]?.plus_code) {
-                                    const cityDetails = results[i].plus_code.compound_code.split(",");
-                                    city = cityDetails[0]?.split(" ")[1];
-                                    break;
-                                }
-                            }
-                            if (city) {
-                                $(".select_city_home #select2-city_name-container").text(city);
-                                $(".logo_city_name").text(city);
-                            }
-                        }
-                    } else {
-                        $(".select_city_home #select2-city_name-container").text(session_city);
-                        $(".logo_city_name").text(session_city);
-                    }
-                });
-
-                setTimeout(function () {
-                    callAjax(positionInfo1, positionInfo2);
-                }, 2000);
-
-                function callAjax(lati, long) {
-                    var form = $("form#latlongform");
-                    $.ajax({
-                        url: form.attr("action"),
-                        type: "get",
-                        data: { lati, long },
-                        success: function (response) {
-                        },
-                    });
-                }
-            },
-            function (error) {
-                console.error("Geolocation error:", error);
-                //alert("Unable to retrieve location.");
-            },
-            { enableHighAccuracy: true } // Enable high accuracy
-        );
-    } else {
-        alert("Sorry, your browser does not support HTML5 geolocation.");
+    if (!navigator.geolocation || locationRequestStarted) {
+        return;
     }
+    locationRequestStarted = true;
+
+    navigator.geolocation.getCurrentPosition(
+        function (position) {
+            var latitude = position.coords.latitude;
+            var longitude = position.coords.longitude;
+            var latitudeInput = document.getElementById("lati");
+            var longitudeInput = document.getElementById("long");
+
+            if (latitudeInput) {
+                latitudeInput.value = latitude;
+            }
+            if (longitudeInput) {
+                longitudeInput.value = longitude;
+            }
+            setCookie('latitude', latitude, 7);
+            setCookie('longitude', longitude, 7);
+
+            $.ajax({
+                url: baseUrl + '/set-location-session',
+                type: 'POST',
+                data: {
+                    latitude: latitude,
+                    longitude: longitude,
+                    _token: '{{ csrf_token() }}'
+                },
+                success: function (response) {
+                    if (response.city_name) {
+                        $('.logo_city_name').text(response.city_name);
+                        $('.select_city_home #select2-city_name-container').text(response.city_name);
+                    }
+                    if (response.reload && (window.location.pathname === '/' || window.location.pathname === '/listings')) {
+                        window.location.reload();
+                    }
+                },
+                error: function (xhr) {
+                    console.error('Unable to save the current location.', xhr);
+                }
+            });
+        },
+        function (error) {
+            console.warn('Unable to retrieve the current location.', error);
+        },
+        { enableHighAccuracy: true }
+    );
 }
 $(document).ready(function() {
+    if (window.location.pathname !== '/listings') {
+        showPosition();
+    }
 
     $(document).on('click', '#mm-navbarDropdown', function (e) {
         e.preventDefault();
@@ -266,9 +256,6 @@ $(document).ready(function() {
         }
 
         function initializeGoogleMaps() {
-            if (typeof showPosition === 'function') {
-                showPosition();
-            }
             if (typeof initAutocomplete === 'function') {
                 initAutocomplete();
             }

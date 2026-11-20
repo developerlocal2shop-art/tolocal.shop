@@ -101,7 +101,8 @@ class Helper {
     public static function getAllParentCategory(){
         $categoryParentData = DB::table('category')
                         ->select('id','name')
-                        ->where('parent_id',0)->where('status','Active')->where('deleted','0')->orderby('sort_value','asc')
+                        ->where('parent_id',0)
+                        ->where('status','Active')->where('deleted','0')->orderby('sort_value','asc')
                         ->get()->toArray();
         return $categoryParentData;
     }
@@ -967,9 +968,7 @@ class Helper {
                                 'dt_cat.category_id',
                                 'directory_location.latitude',
                                 'directory_location.longitude',
-                                DB::raw("6371 * acos(cos(radians(" . $latitude . "))
-                                        * cos(radians(latitude)) * cos(radians(longitude) - radians(" . $longitude . "))
-                                        + sin(radians(" . $latitude . ")) * sin(radians(latitude))) AS distance"),
+                                self::haversineDistanceExpression($latitude, $longitude),
                             )
                             ->leftjoin('directory_location', 'dt.id', '=', 'directory_location.directory_id')
                             ->leftjoin('directory_category as dt_cat', 'dt.id', '=', 'dt_cat.directory_id')->Where('dt_cat.category_id',  $id)
@@ -984,6 +983,66 @@ class Helper {
         $countData =    $data['countData']->count();
 
         return $countData;
+    }
+
+    public static function haversineDistanceExpression($latitude, $longitude)
+    {
+        $latitude = number_format((float) $latitude, 8, '.', '');
+        $longitude = number_format((float) $longitude, 8, '.', '');
+        $grammar = DB::getQueryGrammar();
+        $latitudeColumn = $grammar->wrap('directory_location.latitude');
+        $longitudeColumn = $grammar->wrap('directory_location.longitude');
+        $haversine = "POWER(SIN(RADIANS($latitude - $latitudeColumn) / 2), 2)
+            + COS(RADIANS($latitude)) * COS(RADIANS($latitudeColumn))
+            * POWER(SIN(RADIANS($longitude - $longitudeColumn) / 2), 2)";
+
+        return DB::raw("6371 * 2 * ASIN(SQRT(LEAST(1, GREATEST(0, $haversine)))) AS distance");
+    }
+
+    public static function getDirectoryCoordinatesByCity($city)
+    {
+        $city = trim((string) $city);
+        if ($city === '' || strtolower($city) === 'globally') {
+            return null;
+        }
+
+        $cityLocations = DB::table('directory_location')
+            ->selectRaw('AVG(latitude) AS latitude, AVG(longitude) AS longitude')
+            ->whereBetween('latitude', [-90, 90])
+            ->whereBetween('longitude', [-180, 180])
+            ->whereRaw('NOT (latitude = 0 AND longitude = 0)');
+
+        $location = (clone $cityLocations)->where('city_name', $city)->first();
+        if (!$location || $location->latitude === null || $location->longitude === null) {
+            $location = (clone $cityLocations)->where('city_name', 'like', $city . '%')->first();
+        }
+        if (!$location || $location->latitude === null || $location->longitude === null) {
+            return null;
+        }
+
+        return [
+            'latitude' => (float) $location->latitude,
+            'longitude' => (float) $location->longitude,
+        ];
+    }
+
+    public static function getNearestDirectoryCity($latitude, $longitude)
+    {
+        $location = DB::table('directory_location')
+            ->select(
+                'city_name',
+                self::haversineDistanceExpression($latitude, $longitude)
+            )
+            ->whereNotNull('city_name')
+            ->whereRaw("TRIM(city_name) <> ''")
+            ->whereBetween('latitude', [-90, 90])
+            ->whereBetween('longitude', [-180, 180])
+            ->whereRaw('NOT (latitude = 0 AND longitude = 0)')
+            ->orderBy('distance')
+            ->orderBy('city_name')
+            ->first();
+
+        return $location ? trim($location->city_name) : null;
     }
 
     public static function getOrderItem($id){

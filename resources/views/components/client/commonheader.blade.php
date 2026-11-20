@@ -13,7 +13,9 @@
                 </span>
                     <img src="{{ URL::asset('assets/client/images/dark_logo.webp') }}" width="165" height="35" alt="" class="logo_sticky setr">
                 </a>
-                <p id="city_name" class="logo_city_name"> {{ session()->get('filter_city') }}</p>
+                <p id="city_name" class="logo_city_name">
+                    {{ in_array(session('location_selection_source'), ['manual', 'global'], true) ? session('filter_city') : (session('current_city') ?: session('filter_city')) }}
+                </p>
             </div>
 
             <x-Clientmenu />

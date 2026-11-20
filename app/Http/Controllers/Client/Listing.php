@@ -120,6 +120,11 @@ class Listing extends Controller
     }
 
     function get_lat_long($address){
+        $directoryCoordinates = Helper::getDirectoryCoordinatesByCity($address);
+        if ($directoryCoordinates) {
+            return [$directoryCoordinates['latitude'], $directoryCoordinates['longitude']];
+        }
+
         try{
             $address = str_replace(" ", "+", $address);
             $json = file_get_contents("https://maps.google.com/maps/api/geocode/json?key=" . env('GOOGLE_MAP_API_KEY') . "&address=$address&sensor=false&region=$address");
@@ -222,14 +227,19 @@ class Listing extends Controller
             }
         }
 
+        $manualCitySelected = session('location_selection_source') === 'manual';
         $city_name = $request->filled('city_name')
             ? $request->input('city_name')
-            : (session('url_city_name') ?: session('filter_city'));
+            : ($manualCitySelected ? (session('url_city_name') ?: session('filter_city')) : null);
 
-        //dd($city_name, session('url_city_name'), session('filter_city'));
 
-        $url_city_name = session()->get('url_city_name');
-        if ($url_city_name) {
+        $url_city_name = $manualCitySelected ? session('url_city_name') : null;
+        if (
+            $url_city_name
+            && strtolower($url_city_name) !== 'globally'
+            && is_numeric(session('url_latitude'))
+            && is_numeric(session('url_longitude'))
+        ) {
             $latitude1  = session()->get('url_latitude');
             $longitude1 = session()->get('url_longitude');
         }else if (!empty($city_name) && ($city_name != 'globally')) {
@@ -246,29 +256,27 @@ class Listing extends Controller
 
         }else{
 
-            if (session()->has('latitude_city')) {
+            if (is_numeric(session('latitude')) && is_numeric(session('logitude'))) {
+                $latitude1  = session('latitude');
+                $longitude1 = session('logitude');
+            } elseif ($manualCitySelected && session()->has('latitude_city')) {
                 $latitude1  = session('latitude_city');
                 $longitude1 = session('logitude_city');
             } else {
-                if (!session()->has('latitude')) {
-                    $user_ip = request()->ip();
-                    $latitude1  = '57.107118';
-                    $longitude1 = '12.252091';
-                    if ($user_ip && $user_ip != '127.0.0.1' && $user_ip != '::1') {
-                        $geoData = Helper::userCurrentLocationDetailsOnIpAddress($user_ip);
-                        if (!empty($geoData)
-                            && isset($geoData['lat'])
-                            && isset($geoData['lon'])
-                            && $geoData['lat'] != ''
-                            && $geoData['lon'] != ''
-                        ) {
-                            $latitude1  = $geoData['lat'];
-                            $longitude1 = $geoData['lon'];
-                        }
+                $user_ip = request()->ip();
+                $latitude1  = '57.107118';
+                $longitude1 = '12.252091';
+                if ($user_ip && $user_ip != '127.0.0.1' && $user_ip != '::1') {
+                    $geoData = Helper::userCurrentLocationDetailsOnIpAddress($user_ip);
+                    if (!empty($geoData)
+                        && isset($geoData['lat'])
+                        && isset($geoData['lon'])
+                        && $geoData['lat'] != ''
+                        && $geoData['lon'] != ''
+                    ) {
+                        $latitude1  = $geoData['lat'];
+                        $longitude1 = $geoData['lon'];
                     }
-                } else {
-                    $latitude1  = session('latitude');
-                    $longitude1 = session('logitude');
                 }
             }
         }
@@ -314,9 +322,7 @@ class Listing extends Controller
                 'dt_cat.category_id AS dir_cat_id',
                 'dt_sub_cat.sub_category_id AS dir_sub_cat_id',
                 'directory_media_trademarks_image.trademark_id',
-                DB::raw("6371 * acos(cos(radians(" . $latitude . "))
-                                * cos(radians(latitude)) * cos(radians(longitude) - radians(" . $longitude . "))
-                                + sin(radians(" . $latitude . ")) * sin(radians(latitude))) AS distance"),
+                Helper::haversineDistanceExpression($latitude1, $longitude1),
             );
 
             $directoryDetailsData = $directoryDetailsData->leftjoin('directory_media_trademarks_image', 'dt.id', '=', 'directory_media_trademarks_image.directory_id');
@@ -391,9 +397,10 @@ class Listing extends Controller
                 }
 
                 if (!empty($categoryUrls) && empty($subcategoryUrls) && empty($tagsUrls) ) {
-
+                    //dd($categoryUrls);
                     if (!empty($categoryUrls) && $categoryUrls[0] != 'all') {
                         $query->WhereIn('dt_cat.category_id', $categoryUrls);
+                        //$query->WhereIn('dt_sub_cat.sub_category_id', $categoryUrls);
                     }
                 }else if (!empty($categoryUrls) && !empty($subcategoryUrls) && empty($tagsUrls) ) {
                     if (!empty($categoryUrls) && $categoryUrls[0] != 'all') {

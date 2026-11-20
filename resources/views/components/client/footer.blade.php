@@ -281,146 +281,57 @@ var baseUrl = "{{URL::to('/')}}";
 
 <?php if(!in_array("listings", $currenturl) && !in_array("shoppingcard", $currenturl) && !in_array("competitions", $currenturl)){ ?>
 
+var locationRequestStarted = false;
+
 function showPosition() {
-
-    if (navigator.geolocation) {
-        navigator.geolocation.getCurrentPosition(
-            function (position) {
-                var positionInfo1 = position.coords.latitude;
-                var positionInfo2 = position.coords.longitude;
-                document.getElementById("lati").value = positionInfo1;
-                document.getElementById("long").value = positionInfo2;
-                setCookie('latitude', positionInfo1, 7);
-                setCookie('longitude', positionInfo2, 7);
-
-                var geocoder = new google.maps.Geocoder();
-                var latlng = new google.maps.LatLng(positionInfo1, positionInfo2);
-
-                // geocoder.geocode({ location: latlng }, function (results, status) {
-                //     var session_city = "{{ session()->get('filter_city') }}";
-
-                //     if (!session_city || session_city === 'Not found') {
-                //         if (status === google.maps.GeocoderStatus.OK && results) {
-                //             // Get city from results
-                //             let city;
-                //             for (let i = 0; i <= 2; i++) {
-                //                 if (results[i]?.plus_code) {
-                //                     const cityDetails = results[i].plus_code.compound_code.split(",");
-                //                     city = cityDetails[0]?.split(" ")[1];
-                //                     $.ajax({
-                //                         url: baseUrl + '/setCityinSession',
-                //                         type: "POST"
-                //                         , data: {
-                //                             city_name: city , _token: '{{csrf_token()}}'
-                //                         }
-                //                         , dataType: 'json'
-                //                         , success: function(result) {
-                //                             //location.reload();
-                //                         }
-                //                     });
-
-                //                     break;
-                //                 }
-                //             }
-                //             if (city) {
-                //                 $(".select_city_home #select2-city_name-container").text(city);
-                //                 $(".logo_city_name").text(city);
-
-                //                     $.ajax({
-                //                         url: baseUrl + '/setCityinSession',
-                //                         type: "POST"
-                //                         , data: {
-                //                             city_name: city , _token: '{{csrf_token()}}'
-                //                         }
-                //                         , dataType: 'json'
-                //                         , success: function(result) {
-                //                             //location.reload();
-                //                         }
-                //                     });
-                //             }
-                //         }
-                //     } else {
-                //         $(".select_city_home #select2-city_name-container").text(session_city);
-                //         $(".logo_city_name").text(session_city);
-                //     }
-                // });
-
-                geocoder.geocode({ location: latlng }, function (results, status) {
-
-                    const sessionCity = @json(session()->get('filter_city'));
-
-                    // If city already exists in session
-                    if (sessionCity && sessionCity !== 'Not found') {
-                        $(".select_city_home #select2-city_name-container, .logo_city_name").text(sessionCity);
-                        return;
-                    }
-                    // Validate geocoder response
-                    if (status !== google.maps.GeocoderStatus.OK || !results?.length) {
-                        return;
-                    }
-
-                    let city = '';
-                    // Find city from plus_code
-                    for (const result of results.slice(0, 3)) {
-                        if (result.plus_code?.compound_code) {
-                            city = result.plus_code.compound_code
-                                .split(',')[0]
-                                ?.split(' ')
-                                ?.slice(1)
-                                ?.join(' ')
-                                ?.trim();
-
-                            if (city) break;
-                        }
-                    }
-                    if (!city) return;
-                    // Update UI
-                    $(".select_city_home #select2-city_name-container, .logo_city_name").text(city);
-                    // Save city in session
-                    $.ajax({
-                        url: `${baseUrl}/setCityinSession`,
-                        type: 'POST',
-                        data: {
-                            city_name: city,
-                            _token: '{{ csrf_token() }}'
-                        },
-                        dataType: 'json'
-                    });
-                });
-
-                setTimeout(function () {
-                    callAjax(positionInfo1, positionInfo2);
-                }, 2000);
-
-                function callAjax(lati, long) {
-                    var form = $("form#latlongform");
-                    $.ajax({
-                        url: form.attr("action"),
-                        type: "get",
-                        data: { lati, long },
-                        success: function (response) {
-                        },
-                    });
-                }
-            },
-            function (error) {
-                //console.error("Geolocation error:", error);
-                //toastr.error("You have denied access to location. Please allow location access or select your city for better experience.");
-                $.ajax({
-                        url: `${baseUrl}/setCityinSession`,
-                        type: 'POST',
-                        data: {
-                            city_name: 'Varberg',
-                            _token: '{{ csrf_token() }}'
-                        },
-                        dataType: 'json'
-                    });
-            },
-            { enableHighAccuracy: true } // Enable high accuracy
-        );
-    } else {
-        alert("Sorry, your browser does not support HTML5 geolocation.");
+    if (!navigator.geolocation || locationRequestStarted) {
+        return;
     }
+    locationRequestStarted = true;
+
+    navigator.geolocation.getCurrentPosition(
+        function (position) {
+            var latitude = position.coords.latitude;
+            var longitude = position.coords.longitude;
+            var latitudeInput = document.getElementById("lati");
+            var longitudeInput = document.getElementById("long");
+
+            if (latitudeInput) {
+                latitudeInput.value = latitude;
+            }
+            if (longitudeInput) {
+                longitudeInput.value = longitude;
+            }
+            setCookie('latitude', latitude, 7);
+            setCookie('longitude', longitude, 7);
+
+            $.ajax({
+                url: baseUrl + '/set-location-session',
+                type: 'POST',
+                data: {
+                    latitude: latitude,
+                    longitude: longitude,
+                    _token: '{{ csrf_token() }}'
+                },
+                success: function (response) {
+                    if (response.city_name) {
+                        $('.logo_city_name').text(response.city_name);
+                        $('.select_city_home #select2-city_name-container').text(response.city_name);
+                    }
+                    if (response.reload && (window.location.pathname === '/' || window.location.pathname === '/listings')) {
+                        window.location.reload();
+                    }
+                },
+                error: function (xhr) {
+                    console.error('Unable to save the current location.', xhr);
+                }
+            });
+        },
+        function (error) {
+            console.warn('Unable to retrieve the current location.', error);
+        },
+        { enableHighAccuracy: true }
+    );
 }
 window.onload = showPosition;
 <?php } ?>

@@ -50,6 +50,12 @@
 ?>
 <style type="text/css">
 
+    .custom-search-input-2 span.select2 {
+        padding: 0px 115px 0px 30px;
+    }
+    .select2-container--default .select2-selection--single {
+        border: 0px solid #aaa;
+    }
 	/* Card Container */
 	.company_list_data .strip {
 		background: #fff;
@@ -504,9 +510,12 @@
 								@if($subcat)
 								<input type="hidden" name="subcat" value="{{ $subcat }}">
 							@endif
-							<select class="wide cat" name="cat">
+							<select class="wide cat" name="cat" id="cat_list">
 								<option value="all">{{__("message.header_search_catogory_text")}}</option>
-								<?php foreach($allParentcategory as $parentcat){ ?>
+								<?php
+                                //$categoryAll = Helper::getAllCategory();
+                                foreach($allParentcategory as $parentcat){
+                                ?>
 								<option value="{{ $parentcat->id }}" {{ $parentcat->id == $cat ? 'selected' : '' }}>{{ $parentcat->name }}</option>
 								<?php } ?>
 							</select>
@@ -985,96 +994,28 @@ const startRecordingButton = document.getElementById('start-recording');
                     document.getElementById("long").value = positionInfo2;
                     setCookie('latitude', positionInfo1, 7);
                     setCookie('longitude', positionInfo2, 7);
-                    var hasSelectedLocation = @json(
-                        session()->has('latitude_city')
-                        || session()->has('url_city_name')
-                        || request()->filled('city_name')
-                    );
-                    var renderedLatitude = Number(@json($latitude_session));
-                    var renderedLongitude = Number(@json($longitude_session));
-                    var shouldReloadForLocation = !hasSelectedLocation
-                        && (!Number.isFinite(renderedLatitude)
-                            || !Number.isFinite(renderedLongitude)
-                            || Math.abs(renderedLatitude - positionInfo1) > 0.01
-                            || Math.abs(renderedLongitude - positionInfo2) > 0.01);
-
-                    var geocoder = new google.maps.Geocoder();
-                    var latlng = new google.maps.LatLng(positionInfo1, positionInfo2);
-
-                    geocoder.geocode({ location: latlng }, function (results, status) {
-                        var sessionCity = @json(session()->get('filter_city'));
-
-                        if (sessionCity && sessionCity !== 'Not found') {
-                            $(".select_city_home #select2-city_name-container").text(sessionCity);
-                            return;
-                        }
-
-                        if (status !== google.maps.GeocoderStatus.OK || !results) {
-                            return;
-                        }
-
-                        var city = '';
-                        var cityTypes = [
-                            'locality',
-                            'postal_town',
-                            'administrative_area_level_3',
-                            'administrative_area_level_2'
-                        ];
-
-                        for (var i = 0; i < cityTypes.length && !city; i++) {
-                            for (var j = 0; j < results.length && !city; j++) {
-                                var components = results[j].address_components || [];
-                                for (var k = 0; k < components.length; k++) {
-                                    if (components[k].types.indexOf(cityTypes[i]) !== -1) {
-                                        city = components[k].long_name;
-                                        break;
-                                    }
-                                }
+                    $.ajax({
+                        url: "{{ route('set.location.session') }}",
+                        type: 'POST',
+                        dataType: 'json',
+                        data: {
+                            latitude: positionInfo1,
+                            longitude: positionInfo2,
+                            _token: '{{ csrf_token() }}'
+                        },
+                        success: function (response) {
+                            if (response.city_name) {
+                                $('.logo_city_name').text(response.city_name);
+                                $('.select_city_home #select2-city_name-container').text(response.city_name);
                             }
-                        }
-
-                        if (!city) {
-                            return;
-                        }
-
-                        $(".select_city_home #select2-city_name-container").text(city);
-
-                        $.ajax({
-                            url: "{{ url('/setCityinSession') }}",
-                            type: 'POST',
-                            dataType: 'json',
-                            data: {
-                                city_name: city,
-                                latitude: positionInfo1,
-                                longitude: positionInfo2,
-                                _token: '{{ csrf_token() }}'
-                            },
-                            success: function () {
+                            if (response.reload) {
                                 window.location.reload();
-                            },
-                            error: function (xhr, status, error) {
-                                console.error("Unable to update current city:", error);
                             }
-                        });
+                        },
+                        error: function (xhr, status, error) {
+                            console.error("Unable to update location:", error);
+                        }
                     });
-
-                    function callAjax(lati, long, reloadForLocation) {
-                        var form = $("form#latlongform");
-                        $.ajax({
-                            url: form.attr("action"),
-                            type: "get",
-                            data: { lati, long },
-                            success: function (response) {
-                                if (reloadForLocation) {
-                                    window.location.reload();
-                                }
-                            },
-                            error: function (xhr, status, error) {
-                                console.error("Unable to update location:", error);
-                            },
-                        });
-                    }
-                    callAjax(positionInfo1, positionInfo2, shouldReloadForLocation);
                 },
                 function (error) {
                     console.error("Geolocation error:", error);
@@ -1138,6 +1079,10 @@ const startRecordingButton = document.getElementById('start-recording');
 			}
 			?>
 		];
+
+		if (typeof google === 'undefined' || !google.maps) {
+			return;
+		}
 
 		window.map = new google.maps.Map(document.getElementById('map'), {
 			mapTypeId: google.maps.MapTypeId.ROADMAP

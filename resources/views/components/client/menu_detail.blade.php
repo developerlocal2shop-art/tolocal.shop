@@ -18,7 +18,7 @@
         @endif
         <b id="google_translate_element_mobile"></b>
         <div class="logo_wrapper">
-            <p class="logo_city_name">{{ session()->get('filter_city') }}</p>
+            <p class="logo_city_name">{{ in_array(session('location_selection_source'), ['manual', 'global'], true) ? session('filter_city') : (session('current_city') ?: session('filter_city')) }}</p>
         </div>
     </div>
 
@@ -32,7 +32,7 @@
         @endif
 
         <div class="logo_wrapper">
-            <p class="logo_city_name">{{ session()->get('filter_city') }}</p>
+            <p class="logo_city_name">{{ in_array(session('location_selection_source'), ['manual', 'global'], true) ? session('filter_city') : (session('current_city') ?: session('filter_city')) }}</p>
         </div>
     </div>
 

@@ -870,6 +870,32 @@ if(preg_match('/(android|bb\d+|meego).+mobile|avantgo|bada\/|blackberry|blazer|c
             transition: none;
         }
     }
+
+    .hotads_home figure.imageads {
+        height: 375px;
+    }
+
+    .hotads_home figure.imageads > a:first-of-type {
+        display: block;
+        height: 100%;
+    }
+
+    .hotads_home figure.imageads > a:first-of-type img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        object-position: center;
+    }
+
+    .hotads_home:hover figure.imageads > a:first-of-type img {
+        transform: none;
+    }
+
+    @media (max-width: 768px) {
+        .hotads_home figure.imageads {
+            height: 200px !important;
+        }
+    }
 </style>
 
 

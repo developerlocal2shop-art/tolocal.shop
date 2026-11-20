@@ -66,6 +66,7 @@ Route::post('/setCityinSession', [Pages::class, 'setCitySession']);
 Route::post('/companies-time', [Pages::class, 'findCompaniesOpenCloseTime']);
 Route::post('/get-city-by-id', [Pages::class, 'getcitybyid'])->name('get.city.id');
 Route::post('/get-city-by-name', [Pages::class, 'getcitybyname'])->name('get.city.name');
+Route::post('/set-location-session', [Pages::class, 'setLocationSession'])->name('set.location.session');
 Route::get('/autocomplete-search', [Pages::class, 'autocompleteSearch']);
 Route::post('/set-address-change', [CheckoutController::class, 'setAddressChange']);
 Route::post('/updateDistanceSessionData', [Listing::class, 'updateDistanceSessionData']);
