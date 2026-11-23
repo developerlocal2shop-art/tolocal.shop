@@ -22,6 +22,7 @@
                 ? $vendorThemeColor
                 : '#4A90E2';
         @endphp
+
         <meta name="theme-color" content="{{ $vendorThemeColor }}">
         <link rel="manifest" href="{{ route('listing.details.manifest', ['slug' => request()->route('id')]) }}">
         <meta name="apple-mobile-web-app-capable" content="yes">

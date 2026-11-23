@@ -713,7 +713,7 @@ if(preg_match('/(android|bb\d+|meego).+mobile|avantgo|bada\/|blackberry|blazer|c
 
         .btn_home_align.viewallcatbtn-align.offer_button {
             bottom: 0px!important;
-            right: 10px!important;
+            right: 5px!important;
             padding: 10px 0!important;
             left: 10px!important;
         }
@@ -938,6 +938,10 @@ if(preg_match('/(android|bb\d+|meego).+mobile|avantgo|bada\/|blackberry|blazer|c
     }
 
     @media (max-width: 768px) {
+        .select2-container--default .select2-selection--single .select2-selection__rendered {
+            line-height: 34px !important;
+            text-align: left;
+        }
         .hotads_home figure.imageads {
             height: 200px !important;
         }

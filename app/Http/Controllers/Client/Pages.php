@@ -81,10 +81,7 @@ class Pages extends Controller
             $countryNameCode = Country::where('code', $countryCode)->first();
             Session::put('countrynamecode', $countryNameCode);
         }
-
         $city_name = $request->get('city');
-
-        //dd($city_name, $latitude, $longitude, $defaultLatitude, $defaultLongitude);
 
         if ($city_name && ($city_latlong = $this->getLatLongByCity($city_name))) {
             $latitude  = $city_latlong['latitude'];
@@ -127,8 +124,6 @@ class Pages extends Controller
 
         $latitude = is_numeric($latitude) ? (float) $latitude : (float) $defaultLatitude;
         $longitude = is_numeric($longitude) ? (float) $longitude : (float) $defaultLongitude;
-
-        //dd($latitude,$longitude);
 
         $substringToRemove = "'";
             $result_latitude = $this->removeSubstring($latitude, $substringToRemove);

@@ -49,16 +49,20 @@
     }
     @media (max-width: 767.98px) {
         .hero_single .hero-search-button {
-            width: 30%;
+            width: 40%;
             min-height: 34px;
             margin-left: auto;
             border-radius: 4px;
+            background: none !important;
         }
         button#dir_btn i {
-            color: #d84315;
-            font-size: 23px;
-            margin: 1px 135px 7px 18px;
-        }
+        color: #d84315;
+        font-size: 23px;
+        left: 100px;
+        text-align: center;
+        padding: 0px 30px 5px 30px;
+        position: absolute;
+    }
         .col-lg-2.select_city_home.notranslate {
             border-right: none;
             padding-right: 0px;
