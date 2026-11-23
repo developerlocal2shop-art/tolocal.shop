@@ -2,9 +2,6 @@
 @section('title','Member Account')
 @section('content')
 <style>
-    #replyModalLabel {
-        font-size: 16px;
-    }
     .modal-content {
         color: #575757;
         background: #fff !important;
@@ -20,9 +17,6 @@
         font-weight: 600;
         color: #eca262;
         margin: 0;
-    }
-    #replyModal {
-        margin: 50px 0px;
     }
     .user_answer_questionnaire textarea.form-control {
         border-radius: 8px;
@@ -610,44 +604,6 @@ if(session()->has('currency_code')){
     <!-- /container -->
 </main>
 
-<!-- Reply Modal -->
-<div class="modal fade" id="replyModal" tabindex="-1" role="dialog" aria-labelledby="replyModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered" role="document">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="replyModalLabel">Utilize Question</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-            <div class="modal-body">
-                <form id="replyForm">
-                    <div class="form-group">
-                        {{-- <label for="reply_title"><b>Answer :</b> <span class="answer_class"> </span></label> --}}
-                        <input type="hidden" id="answer_val" name="answer_val" >
-                        <input type="hidden" id="competition_id" name="competition_id" >
-                        <input type="hidden" id="question_id" name="question_id" >
-                        <input type="hidden" id="discount_amount" name="discount_amount" >
-                    </div>
-                    <div class="form-group">
-                        <label for="reply_to">Utilize To</label>
-                        <input type="text" id="reply_to" name="reply_to" class="form-control" readonly>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="reply_description">Feedback</label>
-                        <textarea id="reply_description" name="reply_description" class="form-control" rows="4" placeholder="Enter your reply"></textarea>
-                    </div>
-                </form>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-                <button type="button" class="btn btn-primary">Send Utilize Request</button>
-            </div>
-        </div>
-    </div>
-</div>
-
 <script>
 
     $(document).ready(function() {
@@ -693,43 +649,44 @@ if(session()->has('currency_code')){
             //checkAnswersFilled();
         });
 
+        function showReplyMessage(type, message, button) {
+            if (window.toastr && typeof window.toastr[type] === 'function') {
+                window.toastr[type](message);
+                return;
+            }
+
+            var feedback = button.siblings('.reply-feedback');
+            if (!feedback.length) {
+                feedback = $('<span class="reply-feedback" role="status" aria-live="polite"></span>').insertAfter(button);
+            }
+            feedback
+                .removeClass('text-success text-danger')
+                .addClass(type === 'success' ? 'text-success' : 'text-danger')
+                .text(message);
+        }
+
         $(document).on('click', '.reply-btn', function() {
+            var button = $(this);
+            if (button.prop('disabled')) {
+                return;
+            }
 
-            var replyTo = $(this).data('reply-to') || 'Support';
-            var competitionId = $(this).data('competition-id') || '';
-            var questionId = $(this).data('question-id') || '';
-            var questionNumber = $(this).data('question') || '';
-            var answer = $(this).data('answer') || '';
-            var discountAmount = $(this).data('discountamount') || '';
+            var competitionId = button.data('competition-id') || '';
+            var questionId = button.data('question-id') || '';
+            var answerField = $('#answer_text_' + questionId);
+            var previousAnswer = answerField.val();
+            var discountAmount = button.data('discountamount') || '';
 
-            $('#answer_text_' + questionId).val('Utilized');
-            $('#reply_to').val(replyTo);
-            $('#competition_id').val(competitionId);
-            $('#question_id').val(questionId);
-            $('#discount_amount').val(discountAmount);
-
-            $('#replyModalLabel').html('<b>Utilize Question: </b> ' + questionNumber);
-            //$('#answer_val').val(answer);
-            $('#answer_val').val('Utilized');
-            //$('.answer_class').text(answer);
-
-            $('#reply_description').val('');
-
-            $('#replyModal').modal('show');
-        });
-
-        $(document).on('click', '#replyModal .close, #replyModal .btn-secondary', function() {
-            $('#replyModal').modal('hide');
-        });
-
-        $(document).on('click', '#replyModal .btn-primary', function() {
+            answerField.val('Utilized');
+            button.prop('disabled', true).text('Submitting...');
             $('#AJloader').show();
+
             var payload = {
-                competition_id: $('#competition_id').val(),
-                question_id: $('#question_id').val(),
-                answer_text: $('#answer_text_' + $('#question_id').val()).val(),
-                reply_description: $('#reply_description').val(),
-                discount_amount: $('#discount_amount').val(),
+                competition_id: competitionId,
+                question_id: questionId,
+                answer_text: answerField.val(),
+                reply_description: '',
+                discount_amount: discountAmount,
                 _token: '{{ csrf_token() }}'
             };
 
@@ -739,24 +696,34 @@ if(session()->has('currency_code')){
                 data: payload,
                 dataType: 'json',
                 success: function(response) {
-                    $('#AJloader').hide();
                     if (response.status === 'success') {
-                        $('#replyModal').modal('hide');
-                        toastr.success(response.message);
-                            setTimeout(function() {
-                                location.reload();
-                            }, 3000);
-
+                        showReplyMessage('success', response.message || 'Reply submitted successfully.', button);
+                        setTimeout(function() {
+                            location.reload();
+                        }, 3000);
                     } else {
-                        alert(response.message || 'Unable to submit reply.');
+                        answerField.val(previousAnswer);
+                        button.prop('disabled', false).text('Utilize');
+                        showReplyMessage('error', response.message || 'Unable to submit reply.', button);
                     }
                 },
                 error: function(xhr) {
                     var message = 'Unable to submit reply.';
-                    if (xhr.responseJSON && xhr.responseJSON.message) {
+                    if (xhr.responseJSON && xhr.responseJSON.errors) {
+                        var errors = xhr.responseJSON.errors;
+                        var firstErrorKey = Object.keys(errors)[0];
+                        if (firstErrorKey && errors[firstErrorKey].length) {
+                            message = errors[firstErrorKey][0];
+                        }
+                    } else if (xhr.responseJSON && xhr.responseJSON.message) {
                         message = xhr.responseJSON.message;
                     }
-                    alert(message);
+                    answerField.val(previousAnswer);
+                    button.prop('disabled', false).text('Utilize');
+                    showReplyMessage('error', message, button);
+                },
+                complete: function() {
+                    $('#AJloader').hide();
                 }
             });
         });

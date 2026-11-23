@@ -13,8 +13,9 @@ if(preg_match('/(android|bb\d+|meego).+mobile|avantgo|bada\/|blackberry|blazer|c
 {{-- @include('layouts.client.language_popup') --}}
 <div class="bg_color_1 offers_section">
     <div class="container margin_80_55">
-        <div class="main_title_2">
-            <span style="text-align:left;"><em></em></span>
+        <div class="main_title_2 offers_section__intro">
+            <h2>{{ __("Discover What's Happening Locally") }}</h2>
+            <p>{{ __('Explore local shopping, special offers, upcoming events, and community competitions.') }}</p>
         </div>
         <div class="row g-4 offer_div" id="home_category">
            <div class="col-xl-2 col-lg-2 col-md-2 offer_item_div shopping_div mobile_div_offer" >
@@ -731,6 +732,37 @@ if(preg_match('/(android|bb\d+|meego).+mobile|avantgo|bada\/|blackberry|blazer|c
         padding-bottom: 36px;
     }
 
+    .offers_section__intro {
+        max-width: 760px;
+        margin: 0 auto 28px;
+        text-align: center;
+    }
+
+    .offers_section__intro h2 {
+        margin: 0 0 8px;
+        color: #1f3864;
+        font-size: 30px;
+        font-weight: 700;
+        line-height: 1.25;
+    }
+
+    .offers_section__intro p {
+        margin: 0;
+        color: #64748b;
+        font-size: 15px;
+        line-height: 1.6;
+    }
+
+    .offers_section__intro::after {
+        display: block;
+        width: 48px;
+        height: 3px;
+        margin: 12px auto 0;
+        border-radius: 999px;
+        background: #0c869f;
+        content: "";
+    }
+
     .offers_section .offer_div {
         justify-content: center;
         align-items: stretch;
@@ -831,6 +863,20 @@ if(preg_match('/(android|bb\d+|meego).+mobile|avantgo|bada\/|blackberry|blazer|c
             padding-top: 0px;
             padding-bottom: 0px;
         }
+
+        .offers_section__intro {
+            margin-bottom: 20px;
+            padding: 0 12px;
+        }
+
+        .offers_section__intro h2 {
+            font-size: 23px;
+        }
+
+        .offers_section__intro p {
+            font-size: 14px;
+        }
+
         .company_category i {
             margin: 5px 0 5px;
         }
