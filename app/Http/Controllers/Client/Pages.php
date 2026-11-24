@@ -545,7 +545,7 @@ class Pages extends Controller
         ]);
 
         return response()->json([
-            'reload' => !$manualCity && ($locationChanged || (!$globalSelection && $currentCity !== $previousCity)),
+            'reload' => !$manualCity && !$globalSelection && $currentCity !== $previousCity,
             'city_name' => !$manualCity && !$globalSelection ? $currentCity : null,
         ]);
     }
