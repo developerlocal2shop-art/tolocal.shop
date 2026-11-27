@@ -14,6 +14,7 @@ class PlanSubscriptionUsage extends Model
     protected $fillable = [
         'subscription_id', 
 		'feature_id',
+        'name',
         'used', 
         'valid_until', 
         'timezone',

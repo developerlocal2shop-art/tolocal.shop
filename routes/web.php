@@ -634,6 +634,7 @@ Route::group(['middleware' => ['isuserlogin']], function () {
     Route::post('/account/affiliate/links', [AffiliateController::class, 'storeLink'])->name('affiliate.links.store');
 
     Route::get('/account', [AccountController::class, 'profile'])->name('account');
+    Route::post('/account/vendor-applications', [AccountController::class, 'submitVendorApplication'])->name('account.vendorApplications.store');
     Route::post('/profile/upload', [AccountController::class, 'uploadProfilePic'])->name('profile.upload');
 
     Route::post('/account/update-profile', [AccountController::class, 'submitProfile'])->name('account.submitProfile');

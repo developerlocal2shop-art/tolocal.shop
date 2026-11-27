@@ -90,7 +90,8 @@ class DirectoryController extends Controller
                 'dt_cat.category_id AS dir_cat_id',
                 'dt_sub_cat.sub_category_id AS dir_sub_cat_id',
                 )
-            ->where('deleted', '0');
+            ->where('dt.deleted', '0')
+            ->where('dt.feature_type', '<>', 'vendor_application');
 
             $data['directoryDetails'] = $data['directoryDetails']->leftjoin('directory_location as dt_ln', 'dt.id', '=', 'dt_ln.directory_id');
             $data['directoryDetails'] = $data['directoryDetails']->leftjoin('directory_category as dt_cat', 'dt.id', '=', 'dt_cat.directory_id');
@@ -147,7 +148,9 @@ class DirectoryController extends Controller
         } else {
             $data['directoryDetails']   = DB::table('directory as dt')
                 ->select('dt.*', 'dt_ln.country_id', 'dt_ln.directory_id')
-                ->leftjoin('directory_location as dt_ln', 'dt.id', '=', 'dt_ln.directory_id')->where('deleted', '0');
+                ->leftjoin('directory_location as dt_ln', 'dt.id', '=', 'dt_ln.directory_id')
+                ->where('dt.deleted', '0')
+                ->where('dt.feature_type', '<>', 'vendor_application');
             $data['directoryDetails']   =    $data['directoryDetails']->groupBy('dt.id')->orderBy('dt.id', 'desc');
             $data['directoryDetails']   =    $data['directoryDetails']->paginate(20);
             return view('admin.directory.index', ['data' => $data]);
@@ -156,7 +159,13 @@ class DirectoryController extends Controller
 
     public function changeDirectoryStatus(Request $request)
     {
-        $product = Diectory::find($request->id);
+        $product = Diectory::findOrFail($request->id);
+        if ($product->feature_type === 'vendor_application') {
+            return response()->json([
+                'error' => 'Vendor applications must be approved or rejected from the vendor applications page.',
+            ], 409);
+        }
+
         $product->status = $request->status;
         $product->save();
         return response()->json(['success' => 'Status change successfully.']);

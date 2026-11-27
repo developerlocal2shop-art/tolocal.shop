@@ -161,49 +161,50 @@ class RegisterController extends Controller
 
     public function sendotp(Request $request)
     {
-
         $countryCodeData = session()->get('countrynamecode');
-        $validator =  Validator::make($request->all(), [
-            'phone' => 'required|unique:users',
+        $validator = Validator::make($request->all(), [
+            'phone' => ['required', 'regex:/^\+?[0-9][0-9\s\-]{7,14}$/', 'unique:users,phone'],
         ]);
+
         if ($validator->fails()) {
             $error = $validator->messages();
             $data = ['status' => 'error', 'isSuccess' => 'false', 'error' => $error];
             return response($data);
-        }else{
-                //SMS gaytway
-                $otp = rand(100000,999999);
-                //$otp = 1234;
-                session(['otp' => $otp]);
-                //session(['userid' => $request->userid]);
-                $msg = "OTP from Tolocal.shop and your otp is $otp";
+        }
 
-                if (!empty($countryCodeData->phonecode)) {
-                    $sendSms = LaraTwilio::notify('+' . $countryCodeData->phonecode.''.$request->phone, $msg);
-                } else {
-                    $sendSms = LaraTwilio::notify('+' . '91' . '99330886391', $msg);
-                }
-                //$sendSms = LaraTwilio::notify('91'.$request->phone, $msg);
+        $otp = rand(100000, 999999);
+        session(['otp' => $otp]);
+        $msg = "OTP from Tolocal.shop and your otp is $otp";
 
-                if($sendSms){
-                    $response = array('status' => 'success','msg' => 'Otp sent successfully!!');
-                }
-                // }else{
-                //     $response = array('status' => 'error','msg' => 'Woof, Try again!!');
-                // }
-                //echo json_encode($response);
-                //$data = ['status' => 201, 'isSuccess' => 'false', 'error' => $error];
-                return response($response);
-                //chk
-                // $request->validate([
-                //     'otp' => ['required',
-                //     function ($attribute, $value, $fail) {
-                //         if ($value != session('otp')) {
-                //             $fail($attribute.' is not matched.');
-                //         }
-                //     },
-                // ],
-            }
+        $phoneNumber = $this->formatPhoneNumber($request->phone, $countryCodeData);
+
+        try {
+            LaraTwilio::notify($phoneNumber, $msg);
+        } catch (\Throwable $exception) {
+            return response([
+                'status' => 'error',
+                'isSuccess' => 'false',
+                'error' => ['phone' => ['Unable to send OTP to this phone number.']],
+            ]);
+        }
+
+        return response([
+            'status' => 'success',
+            'msg' => 'Otp sent successfully!!',
+        ]);
+    }
+
+    private function formatPhoneNumber($phone, $countryCodeData = null)
+    {
+        $phone = preg_replace('/[^0-9]/', '', (string) $phone);
+        $countryPhoneCode = trim((string) ($countryCodeData->phonecode ?? session('countrycode') ?? '91'));
+        $countryPhoneCode = preg_replace('/[^0-9]/', '', $countryPhoneCode);
+
+        if ($countryPhoneCode && substr($phone, 0, strlen($countryPhoneCode)) === $countryPhoneCode) {
+            return '+' . $phone;
+        }
+
+        return '+' . ($countryPhoneCode ?: '91') . $phone;
     }
 
     public function verify(Request $request)
@@ -292,11 +293,16 @@ class RegisterController extends Controller
             Cache::put("otp_$request->phone", $otp, now()->addMinutes(1));
             //session(['accessOTP' => $otp]);
             $msg = "OTP from Tolocal.shop and your otp is $otp";
-            if (!empty($countryCodeData->phonecode)) {
-                $sendSms = LaraTwilio::notify('+' . $countryCodeData->phonecode.''.$request->phone, $msg);
-             } else {
-                $sendSms = LaraTwilio::notify('+' . '91' . '99330886391', $msg);
-             }
+            $phoneNumber = $this->formatPhoneNumber($request->phone, $countryCodeData);
+            try {
+                $sendSms = LaraTwilio::notify($phoneNumber, $msg);
+            } catch (\Throwable $exception) {
+                return response([
+                    'status' => 'error',
+                    'isSuccess' => 'false',
+                    'error' => ['phone' => ['Unable to send OTP to this phone number.']],
+                ]);
+            }
             if($sendSms){
                 $response = array('status' => 'success','msg' => 'Otp sent successfully!!');
             }
@@ -392,6 +398,7 @@ class RegisterController extends Controller
             'register_country'          => 'required|integer',
             'register_state'            => 'required|integer',
             'register_city'             => 'required',
+            'register_phone'            => ['required', 'regex:/^[0-9]{9,10}$/', 'unique:users,phone'],
             'otp'                       => 'required',
         ]);
 
@@ -553,7 +560,7 @@ class RegisterController extends Controller
                         Mail::to(env('APP_EMAIL'))->send(new UserRegMail($request->all()));
                         Mail::to($email)->send(new UserRegMail($request->all()));
 
-                        $msg = "User Register Successfully";
+                        $msg = "Welcome to Tolocal.shop! Your account has been registered successfully.";
                         if(!empty($countryCodeData->phonecode)){
                             $sendSms = LaraTwilio::notify('+'.$countryCodeData->phonecode.''.$request->input('register_phone'), $msg);
                         }else{
@@ -605,6 +612,7 @@ class RegisterController extends Controller
             'register_last_name'        => ['required', 'max:255', new Capitalized],
             'register_email'            => ['required', 'email', 'unique:users,email', new isUserTemp],
             'register_password'         => 'required|string|min:6',
+            'register_phone'            => ['required', 'regex:/^[0-9]{9,10}$/', 'unique:users,phone'],
             'otp'                       => 'required',
         ]);
 
@@ -636,7 +644,7 @@ class RegisterController extends Controller
                         Mail::to(env('APP_EMAIL'))->send(new UserRegMail($request->all()));
                         Mail::to($email)->send(new UserRegMail($request->all()));
 
-                        $msg = "User Register Successfully";
+                        $msg = "Welcome to Tolocal.shop! Your account has been registered successfully.";
                         if(!empty($countryCodeData->phonecode)){
                             $sendSms = LaraTwilio::notify('+'.$countryCodeData->phonecode.''.$request->input('register_phone'), $msg);
                         }else{
@@ -686,7 +694,7 @@ class RegisterController extends Controller
             'register_name'             => ['required', 'max:255', new Capitalized, new DifferentFirstLastName],
             'register_last_name'        => ['required', 'max:255', new Capitalized],
             'register_email'            => ['required', 'email', 'unique:users,email'],
-            'register_phone'            => ['required', 'integer', 'phone', 'unique:users,phone'],
+            'register_phone'            => ['required', 'regex:/^[0-9]{9,10}$/', 'unique:users,phone'],
             'otp'                       => 'required',
         ]);
 
@@ -711,7 +719,7 @@ class RegisterController extends Controller
                         Mail::to(env('APP_EMAIL'))->send(new UserRegMail($request->all()));
                         Mail::to($email)->send(new UserRegMail($request->all()));
 
-                        $msg = "Registration completed successfully.";
+                        $msg = "Welcome to Tolocal.shop! Your account has been registered successfully.";
                         if(!empty($countryCodeData->phonecode)){
                             $sendSms = LaraTwilio::notify('+'.$countryCodeData->phonecode.''.$request->input('register_phone'), $msg);
                         }else{

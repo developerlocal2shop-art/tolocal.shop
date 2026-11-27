@@ -2,6 +2,9 @@
 @section('title','Member Profile')
 @section('content')
 <style>
+    .modal-content {
+        background-color: #fff;
+    }
     input#profile_pic {
         font-size: 100px;
         position: absolute;
@@ -193,6 +196,9 @@
 
                 @if (session('success'))
                     <div class="alert alert-success">{{ session('success') }}</div>
+                @endif
+                @if (session('info'))
+                    <div class="alert alert-info">{{ session('info') }}</div>
                 @endif
 
                 @if ($errors->any())
@@ -425,6 +431,99 @@
                             Request Affiliate Program
                         </a>
                     </div>
+                @endif
+
+                @if ($vendorApplication)
+                    <div class="affiliate-request-card">
+                        <div class="badge">Vendor Registration</div>
+                        <h4>Your application: {{ ucfirst($vendorApplication->status) }}</h4>
+                        @if ($vendorApplication->status === 'pending')
+                            <p>
+                                Your application for <strong>{{ $vendorApplication->company_name }}</strong> is being reviewed.
+                                We will update this status when a decision is made.
+                            </p>
+                        @elseif ($vendorApplication->status === 'approved')
+                            <p>Your vendor application is approved. You can now use your existing account to manage your business.</p>
+                            <a href="{{ route('company.report.dashboard') }}" class="affiliate-request-btn">
+                                Open Vendor Dashboard
+                            </a>
+                        @else
+                            <p>Your application for <strong>{{ $vendorApplication->company_name }}</strong> was rejected. You may submit a new application.</p>
+                        @endif
+                    </div>
+                @endif
+
+                @if ((int) Auth::user()->role_id === 1)
+                    <div class="affiliate-request-card">
+                        <div class="badge">Vendor Access: Active</div>
+                        <h4>Manage your business</h4>
+                        <p>Your existing account has vendor access.</p>
+                        <a href="{{ route('company.report.dashboard') }}" class="affiliate-request-btn">
+                            Open Vendor Dashboard
+                        </a>
+                    </div>
+                @elseif (!$vendorApplication || $vendorApplication->status !== 'pending')
+                    <div class="affiliate-request-card">
+                        <div class="badge">Vendor Registration</div>
+                        <h4>Grow your business with ToLocal</h4>
+                        <p>
+                            Apply using your existing customer account. Your customer profile, orders, and purchase history will remain unchanged.
+                        </p>
+                        <button type="button" class="affiliate-request-btn" data-bs-toggle="modal" data-bs-target="#vendorApplicationModal">
+                            Apply to become a vendor
+                        </button>
+                    </div>
+
+                    <div class="modal fade" id="vendorApplicationModal" tabindex="-1" aria-labelledby="vendorApplicationTitle" aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-centered">
+                            <div class="modal-content">
+                                <form method="POST" action="{{ route('account.vendorApplications.store') }}">
+                                    @csrf
+                                    <div class="modal-header">
+                                        <h5 class="modal-title" id="vendorApplicationTitle">Vendor Application</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <p class="text-muted">Submit your company details for admin review.</p>
+                                        <div class="mb-3">
+                                            <label for="vendor_company_name" class="form-label" style="color: #555a6b;">Company Name </label>
+                                            <input id="vendor_company_name" name="company_name" type="text" class="form-control" value="{{ old('company_name') }}" required maxlength="255">
+                                            @error('company_name')<span class="text-danger">{{ $message }}</span>@enderror
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="vendor_email" class="form-label" style="color: #555a6b;">Email </label>
+                                            <input id="vendor_email" name="email" type="email" class="form-control" value="{{ old('email', Auth::user()->email) }}" required maxlength="255">
+                                            @error('email')<span class="text-danger">{{ $message }}</span>@enderror
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="vendor_contact_number" class="form-label" style="color: #555a6b;">Contact Number</label>
+                                            <input id="vendor_contact_number" name="contact_number" type="tel" class="form-control" value="{{ old('contact_number', Auth::user()->phone) }}" required maxlength="40">
+                                            @error('contact_number')<span class="text-danger">{{ $message }}</span>@enderror
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="vendor_address" class="form-label" style="color: #555a6b;" >Company Address </label>
+                                            <textarea id="vendor_address" name="address" class="form-control" rows="3" required maxlength="2000">{{ old('address', Auth::user()->address) }}</textarea>
+                                            @error('address')<span class="text-danger">{{ $message }}</span>@enderror
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                        <button type="submit" class="affiliate-request-btn">Submit Application</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    @if ($errors->hasAny(['company_name', 'email', 'contact_number', 'address']))
+                        <script>
+                            document.addEventListener('DOMContentLoaded', function () {
+                                var modal = document.getElementById('vendorApplicationModal');
+                                if (modal && window.bootstrap) {
+                                    window.bootstrap.Modal.getOrCreateInstance(modal).show();
+                                }
+                            });
+                        </script>
+                    @endif
                 @endif
             </div>
             <!-- /row -->

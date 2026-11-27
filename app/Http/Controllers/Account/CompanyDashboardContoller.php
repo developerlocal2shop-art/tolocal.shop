@@ -62,8 +62,7 @@ class CompanyDashboardContoller extends Controller
 
         $userId = Auth::user()->directory_id;
         $planSubscription = PlanSubscription::where('subscriber_id', $userId)
-            ->whereNotNull('paypal_subscription_id')
-            ->first();
+            ->whereNotNull('paypal_subscription_id')->first();
 
         if ($planSubscription && $planSubscription->paypal_subscription_id) {
             $provider = $paypal->provider();
@@ -92,6 +91,7 @@ class CompanyDashboardContoller extends Controller
                         }
                     }
                     PlanSubscription::where('subscriber_id', auth()->user()->directory_id)->delete();
+
                     $packagedata = Plans::where('slug', '=', 'free')->first();
                     $planid = $packagedata->id;
                     $package_name = $packagedata->name;
@@ -106,8 +106,7 @@ class CompanyDashboardContoller extends Controller
                     $subscriptionid = $PlanSubscription->id;
 
                     $features = PlanFeatures::query()
-                        ->where('plan_id', $planid)
-                        ->select(['id', 'slug', 'value'])
+                        ->where('plan_id', $planid)->select(['id', 'slug', 'value'])
                         ->get();
 
                     if ($features->isNotEmpty()) {

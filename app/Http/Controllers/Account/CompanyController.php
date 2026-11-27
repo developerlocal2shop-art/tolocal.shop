@@ -2036,13 +2036,8 @@ class CompanyController extends Controller
 
         /* Directory Own Tags Ends */
         $languages = Helper::getAllLanguages();
-        $tr = new GoogleTranslate(); // Translates to 'en' from auto-detected language by default
+        $tr = new GoogleTranslate();
         foreach ($languages as $lang) {
-            // $title_name         = $request->input('name_' . $lang->code);
-            // $description_code   = $request->input('description_' . $lang->code);
-            // $seo_val            = $request->input('seo_' . $lang->code);
-            // $weoffer_val        = $request->input('weoffer_' . $lang->code);
-            // $aboutus_val        = $request->input('aboutus_' . $lang->code);
 
             $title_name              = $tr->setSource('en')->setTarget($lang->code)->translate($name_en);
             $description_code        = $tr->setSource('en')->setTarget($lang->code)->translate($description_en);

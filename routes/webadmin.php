@@ -39,6 +39,10 @@ Route::group(['middleware' => 'adminauth'], function () {
     Route::post('/admin/affiliates/{affiliate}/approve',[App\Http\Controllers\Admin\Affiliate\AdminAffiliateController::class, 'approve'])->name('admin.affiliates.approve');
     Route::post('/admin/affiliates/{affiliate}/reject',[App\Http\Controllers\Admin\Affiliate\AdminAffiliateController::class, 'reject'])->name('admin.affiliates.reject');
 
+    Route::get('/admin/vendor-applications', [App\Http\Controllers\Admin\VendorApplicationController::class, 'index'])->name('admin.vendor-applications.index');
+    Route::post('/admin/vendor-applications/{application}/approve', [App\Http\Controllers\Admin\VendorApplicationController::class, 'approve'])->name('admin.vendor-applications.approve');
+    Route::post('/admin/vendor-applications/{application}/reject', [App\Http\Controllers\Admin\VendorApplicationController::class, 'reject'])->name('admin.vendor-applications.reject');
+
     //Reports
     Route::get('/admin/reports', [App\Http\Controllers\DashboardContoller::class, 'reportsview'])->name('admin.reports.view');
     //offline Reports

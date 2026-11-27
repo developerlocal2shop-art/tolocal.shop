@@ -1255,18 +1255,18 @@
                                 See more
                             </button>
                         @endif
-                        <div class="listing-print-banner__cta">
+                        @if($data['mainDirectoryDetails']->description_button_link)
+                            <div class="listing-print-banner__cta">
+                                    <a href="{{ $data['mainDirectoryDetails']->description_button_link??'' }}" target="_blank" id="down-to-contact" class="listing-print-banner__btn">
+                                        {{ $data['mainDirectoryDetails']->discription_button_text??'' }}
+                                    </a>
+                                {{-- @else
+                                    <a href="mailto:{{ $listingContactEmail }}" id="down-to-contact" class="listing-print-banner__btn">
+                                        {{ $data['mainDirectoryDetails']->discription_button_text??'' }}
+                                    </a> --}}
+                            </div>
+                        @endif
 
-                            @if($data['mainDirectoryDetails']->description_button_link)
-                                <a href="{{ $data['mainDirectoryDetails']->description_button_link??'' }}" target="_blank" id="down-to-contact" class="listing-print-banner__btn">
-                                     {{ $data['mainDirectoryDetails']->discription_button_text??'' }}
-                                </a>
-                            @else
-                                <a href="mailto:{{ $listingContactEmail }}" id="down-to-contact" class="listing-print-banner__btn">
-                                     {{ $data['mainDirectoryDetails']->discription_button_text??'' }}
-                                </a>
-                            @endif
-                        </div>
                     </div>
                 @endif
                 <!-- Trademark Gallery -->
@@ -2158,17 +2158,16 @@
                 ?>
 
                 <form id="bookingform" class="contact-us-form" action="{{ route('appointment.booking') }}" method="post"  >
-                <hr id="locationmap">
-                <!-- <h3>{{__("message.location")}}</h3> -->
-                <div id="map" class="map-full map-layout single-listing-map" style="z-index: 50;">
-                    <a class="mobile_direction_a btn-block "  target="_blank" href="https://www.google.com/maps/dir//<?php echo $data['address']->latitude; ?>,<?php echo $data['address']->longitude; ?>/@<?php echo $data['address']->latitude; ?>,<?php echo $data['address']->longitude; ?>,16z" style="margin: -35px 10px; display:none;">
-                        <img  class="direction" src="{{ url('/') }}/assets/client/images/direction.jpg" width="10%" alt="">
-                    </a>
-                    <iframe data-consent-category="functional" data-consent-src="https://maps.google.com/maps?q=<?php echo e($data['address']->latitude); ?>,<?php echo e($data['address']->longitude); ?>&amp;hl=es;z=14&amp;output=embed" width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
-                </div>
+                    <hr id="locationmap">
+                    <!-- <h3>{{__("message.location")}}</h3> -->
+                    <div id="map" class="map-full map-layout single-listing-map" style="z-index: 50;">
+                        <a class="mobile_direction_a btn-block "  target="_blank" href="https://www.google.com/maps/dir//<?php echo $data['address']->latitude; ?>,<?php echo $data['address']->longitude; ?>/@<?php echo $data['address']->latitude; ?>,<?php echo $data['address']->longitude; ?>,16z" style="margin: -35px 10px; display:none;">
+                            <img  class="direction" src="{{ url('/') }}/assets/client/images/direction.jpg" width="10%" alt="">
+                        </a>
+                        <iframe data-consent-category="functional" data-consent-src="https://maps.google.com/maps?q=<?php echo e($data['address']->latitude); ?>,<?php echo e($data['address']->longitude); ?>&amp;hl=es;z=14&amp;output=embed" width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
+                    </div>
                 </form>
                 <!-- End Map -->
-
 
                 <ul class="share-buttons">
                     <li>
@@ -2182,7 +2181,6 @@
                         </a>
                     </li>
                 </ul>
-
 
                 <hr>
                     <div class="row mb-3" >
@@ -2234,133 +2232,447 @@
                         </div>
                     </div>
 
+                    <details class="listing-claim-card" aria-labelledby="listing-claim-title" @if($data['mainDirectoryDetails']->claim_contact == 'yes') open @endif>
+                        <summary class="listing-claim-card__heading">
+                            <span class="listing-claim-card__icon" aria-hidden="true"><i class="fa fa-check-circle"></i></span>
+                            <span class="listing-claim-card__title" id="listing-claim-title">
+                                Incorrect or false content? Not an active member yet?
+                            </span>
+                            <span class="listing-claim-card__toggle listing-claim-card__toggle--more">See more</span>
+                            <span class="listing-claim-card__toggle listing-claim-card__toggle--less">See less</span>
+                        </summary>
+                        <div class="listing-claim-card__content">
+                            <p>
+                                Do you run the business and want to take control of this page? We offer an affordable active membership, tailored to your needs.
+                                Please send your email address, mobile number, and the company’s organization number to our email address.</p>
+                            <p> Is there incorrect, incomplete, or harmful content on the page? Get in touch and let us know! </p>
 
-                        <details class="listing-claim-card" aria-labelledby="listing-claim-title" @if($data['mainDirectoryDetails']->claim_contact == 'yes') open @endif>
-                            <summary class="listing-claim-card__heading">
-                                <span class="listing-claim-card__icon" aria-hidden="true"><i class="fa fa-check-circle"></i></span>
-                                <span class="listing-claim-card__title" id="listing-claim-title">
-                                    Incorrect or false content? Not an active member yet?
-                                </span>
-                                <span class="listing-claim-card__toggle listing-claim-card__toggle--more">See more</span>
-                                <span class="listing-claim-card__toggle listing-claim-card__toggle--less">See less</span>
-                            </summary>
-
-                            <div class="listing-claim-card__content" >
-                                <p>Do you run the business and want to take control of this page? We offer an affordable active membership, tailored to your needs.
-Please send your email address, mobile number, and the company’s organization number to our email address.</p>
-                                <p> Is there incorrect, incomplete, or harmful content on the page? Get in touch and let us know! </p>
-
-
-                                <a class="listing-claim-card__button" href="mailto:info@tolocal.shop">
-                                    <i class="fa fa-envelope" aria-hidden="true"></i>
-                                    info@tolocal.shop
-                                </a>
-                            </div>
-
-                        </details>
-
+                            <a class="listing-claim-card__button" href="mailto:info@tolocal.shop">
+                                <i class="fa fa-envelope" aria-hidden="true"></i>
+                                info@tolocal.shop
+                            </a>
+                        </div>
+                    </details>
 
                 <?php
                 $user = auth()->guard('web')->check();
                 if($user==1){
                     if($data['mainDirectoryDetails']->id==Auth::user()->directory_id){
                 ?>
-                <form action="{{ route('company.booking.indexsearch') }}" method="get" class="">
-                    <div class="row">
-                        <div class="col-md-5">
-                            <h6 class="box-title">Booking List</h6>
-                        </div>
+                <button type="button" class="listing-claim-card__button booking_list_btn" aria-haspopup="dialog" aria-controls="bookingListModal" aria-expanded="false">
+                    <i class="fa fa-book" aria-hidden="true"></i>
+                    Booking List
+                </button>
 
-                        <div class="col-md-7">
-                            <div class="d-md-flex">
-                                <div class="input-group mb-3">
-                                    <input type="text"  name="searchtext" id="search" value="" class="form-control" placeholder="Search" aria-label="Search" aria-describedby="basic-addon2">
-                                    <div class="input-group-append">
-                                        <input class="btn btn-primary" name="search" type="submit" value="Go!" />
-                                    </div>
-                                </div>
+                <div class="booking_list_div booking-list-modal" id="bookingListModal" aria-hidden="true">
+                    <div class="booking-list-modal__backdrop" data-booking-list-close></div>
+                    <section class="booking-list-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="bookingListTitle" tabindex="-1">
+
+
+                        <form action="{{ route('company.booking.indexsearch') }}" method="get" class="booking-list-modal__search" target="_blank" >
+                            <header class="booking-list-modal__header">
+                                {{-- <div>
+                                    <span class="booking-list-modal__eyebrow">Manage reservations</span>
+                                    <h2 id="bookingListTitle">Booking List</h2>
+                                    <p>Review and manage booking requests for your business.</p>
+                                </div> --}}
+                                <button type="button" class="booking-list-modal__close" aria-label="Close booking list" data-booking-list-close>
+                                    <i class="fa fa-times" aria-hidden="true"></i>
+                                </button>
+                            </header>
+                            <label for="bookingListSearch">Search bookings</label>
+                            <div class="booking-list-modal__search-controls">
+                                <input type="text" name="searchtext" id="bookingListSearch" value="" class="form-control" placeholder="Search by name, email or phone">
+                                <button class="btn btn-primary" name="search" type="submit" value="Search">
+                                    <i class="fa fa-search" aria-hidden="true"></i>
+                                    Search
+                                </button>
                             </div>
-                        </div>
+                        </form>
 
-                    </div>
-                </form>
-                <div class="table-wrapper">
-                    <table class="table text-nowrap">
-                            <thead>
-                                <tr>
-                                    <th class="border-top-0">S.No</th>
-                                    <th class="border-top-0">Name | Email | Phone</th>
-                                    <th class="border-top-0">Booking Date</th>
-                                    <th class="border-top-0">Status</th>
-                                    <th class="border-top-0">Action</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-
-                            <?php
-                            //dd($data['bookingdata']);
-                            $i = 1; $datacount = count($data['bookingdata']);
-                            if ($datacount>0){
-                            ?>
-                                @foreach($data['bookingdata'] as $bookingdatarow)
-
-                                @php
-                                    $getFeatureLinksValue = Helper::getReplyRequestId($bookingdatarow->id);
-                                @endphp
+                        <div class="booking-list-modal__table-wrap">
+                            <table class="table booking-list-modal__table">
+                                <thead>
                                     <tr>
-                                        <td>{{ $i++ }} </td>
-                                        <td>
-                                            {!! Str::words($bookingdatarow->name, 3, '...') !!}
-                                            <br>
-                                            {{ $bookingdatarow->email }}
-                                            <br>
-                                            {{ $bookingdatarow->phone }}
+                                        <th scope="col">#</th>
+                                        <th scope="col">Customer</th>
+                                        <th scope="col">Booking date</th>
+                                        <th scope="col">Status</th>
+                                        <th scope="col">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                <?php
+                                $i = 1; $datacount = count($data['bookingdata']);
+                                if ($datacount>0){
+                                ?>
+                                    @foreach($data['bookingdata'] as $bookingdatarow)
+                                    @php
+                                        $getFeatureLinksValue = Helper::getReplyRequestId($bookingdatarow->id);
+                                    @endphp
+                                    <tr>
+                                        <td>{{ $i++ }}</td>
+                                        <td class="booking-list-modal__customer">
+                                            <strong>{{ Str::words($bookingdatarow->name, 3, '...') }}</strong>
+                                            <span>{{ $bookingdatarow->email }}</span>
+                                            <span>{{ $bookingdatarow->phone }}</span>
                                         </td>
                                         <td>
                                             <?php
                                             if($bookingdatarow->booking_date){
-                                                $bookingdateandtime = explode(" ", $bookingdatarow->booking_date);?>
-
-                                                        {{ $bookingdateandtime[0]??'' }}:
-                                                        {{ $bookingdateandtime[1]??'' }}
-
-                                            <?php }else{
-
-                                                if($bookingdatarow->created_date){
+                                                $bookingdateandtime = explode(" ", $bookingdatarow->booking_date);
+                                                echo e(($bookingdateandtime[0]??'') . ' ' . ($bookingdateandtime[1]??''));
+                                            } elseif($bookingdatarow->created_date) {
                                                 $creatingDateandTime = explode(" ", $bookingdatarow->created_date);
-                                                ?>
-                                                        {{ $creatingDateandTime[0]??'' }}:
-                                                        {{ $creatingDateandTime[1]??'' }}
-                                            <?php } } ?>
+                                                echo e(($creatingDateandTime[0]??'') . ' ' . ($creatingDateandTime[1]??''));
+                                            }
+                                            ?>
                                         </td>
-
                                         <td>
-                                            @if($bookingdatarow->status == null)
-                                            Pending
-                                            @else
-                                            {{ $bookingdatarow->status }}
+                                            <span class="booking-list-modal__status">
+                                                {{ $bookingdatarow->status ?: 'Pending' }}
+                                            </span>
+                                        </td>
+                                        <td class="booking-list-modal__actions">
+                                            @if ($bookingdatarow->notify == '0')
+                                                <a class="btn btn-warning btn-sm" target="_blank" href="{{ route('company.booking.edit',$bookingdatarow->id) }}">View</a>
                                             @endif
-                                        </td>
-                                        <td>
-
-                                        @if ($bookingdatarow->notify == '0')
-                                        <a class="btn btn-warning btn-sm" href="{{ route('company.booking.edit',$bookingdatarow->id) }}">VIEW</a>
-                                        @endif
-                                            <a class="btn btn-primary btn-sm" href="{{ route('company.booking.edit',$bookingdatarow->id) }}">EDIT</a>
-                                            <a class="btn btn-danger btn-sm show_confirm" href="{{ route('company.booking.destroy',$bookingdatarow->id) }}">DELETE</a>
+                                            <a class="btn btn-primary btn-sm" target="_blank" href="{{ route('company.booking.edit',$bookingdatarow->id) }}">Edit</a>
+                                            <a class="btn btn-danger btn-sm show_confirm" href="{{ route('company.booking.destroy',$bookingdatarow->id) }}">Delete</a>
                                         </td>
                                     </tr>
-                                @endforeach
-
-                            <?php }else{ ?>
+                                    @endforeach
+                                <?php }else{ ?>
                                     <tr>
-                                        <td align="center" colspan="4">No Data Found</td>
+                                        <td class="booking-list-modal__empty" colspan="5">No bookings found.</td>
                                     </tr>
-                            <?php } ?>
-                            </tbody>
-                    </table>
+                                <?php } ?>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="booking-list-modal__browse-all">
+                            <a class="btn btn-primary" href="{{ route('company.booking.index') }}" target="_blank" rel="noopener">Browse all</a>
+                        </div>
+                    </section>
                 </div>
+
+                <style>
+                    .booking-list-modal {
+                        position: fixed;
+                        inset: 0;
+                        z-index: 2147483000;
+                        display: none;
+                        align-items: center;
+                        justify-content: center;
+                        padding: 24px;
+                    }
+
+                    .booking-list-modal.is-open {
+                        display: flex;
+                    }
+
+                    .booking_list_btn {
+                        position: fixed;
+                        right: -6px;
+                        bottom: 130px;
+                        z-index: 2147482999;
+                        width: auto;
+                        min-width: 130px;
+                        border: 0;
+                        cursor: pointer;
+                        font: inherit;
+                        box-shadow: 0 8px 24px rgba(15, 23, 42, .24);
+                    }
+
+                    @media (max-width: 600px) {
+                        .booking_list_btn {
+                            right: 14px;
+                            bottom: 14px;
+                            min-width: 0;
+                        }
+                    }
+
+                    body.booking-list-modal-open {
+                        overflow: hidden;
+                    }
+
+                    .booking-list-modal__backdrop {
+                        position: absolute;
+                        inset: 0;
+                        background: rgba(15, 23, 42, .62);
+                        backdrop-filter: blur(3px);
+                    }
+
+                    .booking-list-modal__dialog {
+                        position: relative;
+                        z-index: 1;
+                        width: min(1080px, 100%);
+                        max-height: min(86vh, 900px);
+                        overflow: hidden;
+                        display: flex;
+                        flex-direction: column;
+                        border: 1px solid rgba(226, 232, 240, .9);
+                        border-radius: 18px;
+                        background: #fff;
+                        box-shadow: 0 24px 70px rgba(15, 23, 42, .28);
+                        outline: none;
+                    }
+
+                    .booking-list-modal__header {
+                        display: flex;
+                        align-items: flex-start;
+                        justify-content: space-between;
+                        gap: 20px;
+                        padding: 26px 30px 22px;
+                    }
+
+                    .booking-list-modal__eyebrow {
+                        color: #64748b;
+                        font-size: 11px;
+                        font-weight: 700;
+                        letter-spacing: .12em;
+                        text-transform: uppercase;
+                    }
+
+                    .booking-list-modal__header h2 {
+                        margin: 5px 0;
+                        color: #172033;
+                        font-size: 25px;
+                        font-weight: 700;
+                    }
+
+                    .booking-list-modal__header p {
+                        margin: 0;
+                        color: #64748b;
+                        font-size: 14px;
+                    }
+
+                    .booking-list-modal__close {
+                        display: grid;
+                        flex: 0 0 38px;
+                        width: 38px;
+                        height: 38px;
+                        place-items: center;
+                        border: 1px solid #e2e8f0;
+                        border-radius: 50%;
+                        background: #f8fafc;
+                        color: #475569;
+                        cursor: pointer;
+                        transition: background .2s ease, color .2s ease;
+                    }
+
+                    .booking-list-modal__close:hover {
+                        background: #eaf0f7;
+                        color: #172033;
+                    }
+
+                    .booking-list-modal__search {
+                        padding: 5px 30px;
+                        border-bottom: 1px solid #e8edf3;
+                        margin: 65px 30px 0px 30px;
+                    }
+
+                    .booking-list-modal__search label {
+                        display: block;
+                        margin-bottom: 8px;
+                        color: #334155;
+                        font-size: 13px;
+                        font-weight: 600;
+                    }
+
+                    .booking-list-modal__search-controls {
+                        display: flex;
+                        gap: 10px;
+                    }
+
+                    .booking-list-modal__search-controls .form-control {
+                        min-width: 0;
+                        height: 44px;
+                        border-color: #dbe3ec;
+                        border-radius: 9px;
+                        box-shadow: none;
+                    }
+
+                    .booking-list-modal__search-controls .btn {
+                        display: inline-flex;
+                        flex: 0 0 auto;
+                        align-items: center;
+                        justify-content: center;
+                        gap: 8px;
+                        min-width: 112px;
+                        border-radius: 9px;
+                    }
+
+                    .booking-list-modal__table-wrap {
+                        overflow: auto;
+                        padding: 0 30px 24px;
+                    }
+
+                    .booking-list-modal__table {
+                        min-width: 700px;
+                        margin: 0;
+                        color: #334155;
+                    }
+
+                    .booking-list-modal__table thead th {
+                        position: sticky;
+                        top: 0;
+                        z-index: 1;
+                        padding: 14px 12px;
+                        border-bottom: 1px solid #dfe6ee;
+                        background: #f8fafc;
+                        color: #64748b;
+                        font-size: 11px;
+                        font-weight: 700;
+                        letter-spacing: .06em;
+                        text-transform: uppercase;
+                        white-space: nowrap;
+                    }
+
+                    .booking-list-modal__table tbody td {
+                        padding: 5px 10px;
+                        border-bottom: 1px solid #edf1f5;
+                        vertical-align: middle;
+                    }
+
+                    .booking-list-modal__customer {
+                        min-width: 210px;
+                    }
+
+                    .booking-list-modal__customer strong,
+                    .booking-list-modal__customer span {
+                        display: block;
+                    }
+
+                    .booking-list-modal__customer strong {
+                        margin-bottom: 3px;
+                        color: #172033;
+                    }
+
+                    .booking-list-modal__customer span {
+                        color: #64748b;
+                        font-size: 12px;
+                    }
+
+                    .booking-list-modal__status {
+                        display: inline-block;
+                        padding: 5px 10px;
+                        border-radius: 999px;
+                        background: #fff7e6;
+                        color: #9a6700;
+                        font-size: 12px;
+                        font-weight: 600;
+                    }
+
+                    .booking-list-modal__actions {
+                        white-space: nowrap;
+                    }
+
+                    .booking-list-modal__actions .btn {
+                        margin: 2px;
+                        border-radius: 6px;
+                    }
+
+                    .booking-list-modal__browse-all {
+                        padding: 0 30px 24px;
+                        text-align: center;
+                    }
+
+                    .booking-list-modal__empty {
+                        padding: 40px 12px !important;
+                        color: #64748b;
+                        text-align: center;
+                    }
+
+                    @media (max-width: 600px) {
+                        .booking-list-modal {
+                            padding: 10px;
+                        }
+
+                        .booking-list-modal__dialog {
+                            max-height: 92vh;
+                            border-radius: 14px;
+                        }
+
+                        .booking-list-modal__header {
+                            padding: 10px 15px 10px;
+                        }
+
+                        .booking-list-modal__header h2 {
+                            font-size: 21px;
+                        }
+
+                        .booking-list-modal__search {
+                            padding: 5px 100px;
+                        }
+
+                        .booking-list-modal__search-controls .btn {
+                            min-width: 46px;
+                            font-size: 0;
+                        }
+
+                        .booking-list-modal__search-controls .btn i {
+                            font-size: 14px;
+                        }
+
+                        .booking-list-modal__table-wrap {
+                            padding: 0 18px 18px;
+                        }
+
+                        .booking-list-modal__browse-all {
+                            padding: 0 18px 18px;
+                        }
+                    }
+                </style>
+
+                <script>
+                    (function () {
+                        var modal = document.getElementById('bookingListModal');
+                        var openButton = document.querySelector('.booking_list_btn');
+                        if (!modal || !openButton) {
+                            return;
+                        }
+
+                        document.body.appendChild(openButton);
+                        document.body.appendChild(modal);
+
+                        var closeButton = modal.querySelector('.booking-list-modal__close');
+                        var closeModal = function () {
+                            modal.classList.remove('is-open');
+                            modal.setAttribute('aria-hidden', 'true');
+                            openButton.setAttribute('aria-expanded', 'false');
+                            document.body.classList.remove('booking-list-modal-open');
+                            openButton.focus();
+                        };
+
+                        openButton.addEventListener('click', function () {
+                            modal.classList.add('is-open');
+                            modal.setAttribute('aria-hidden', 'false');
+                            openButton.setAttribute('aria-expanded', 'true');
+                            document.body.classList.add('booking-list-modal-open');
+                            closeButton.focus();
+                        });
+
+                        modal.addEventListener('click', function (event) {
+                            if (
+                                event.target === modal
+                                || event.target.closest('[data-booking-list-close]')
+                            ) {
+                                closeModal();
+                            }
+                        });
+
+                        document.addEventListener('keydown', function (event) {
+                            if (event.key === 'Escape' && modal.classList.contains('is-open')) {
+                                closeModal();
+                            }
+                        });
+                    })();
+                </script>
+
                 <?php } } ?>
+
+
             </aside>
 
         </div>

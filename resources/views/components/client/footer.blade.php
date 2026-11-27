@@ -318,9 +318,9 @@ function showPosition() {
                         $('.logo_city_name').text(response.city_name);
                         $('.select_city_home #select2-city_name-container').text(response.city_name);
                     }
-                    if (response.reload && (window.location.pathname === '/' || window.location.pathname === '/listings')) {
-                        window.location.reload();
-                    }
+                    // if (response.reload && (window.location.pathname === '/' || window.location.pathname === '/listings')) {
+                    //     window.location.reload();
+                    // }
                 },
                 error: function (xhr) {
                     console.error('Unable to save the current location.', xhr);

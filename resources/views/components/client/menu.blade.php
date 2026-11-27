@@ -167,11 +167,21 @@
         </span>
         <ul>
             @if(Auth::user()->role_id == 0)
-            <li class="title-text-main"><a href="{{ route('account') }}">{{__("message.menu_text_myaccount")}}</a></li>
+            <li class="title-text-main">
+                <a href="{{ route('account') }}">{{__("message.menu_text_myaccount")}}
+                </a>
+            </li>
             @else
-            <li class="title-text-main"><a href="{{ url('company/reports/dashboard') }}">{{__("message.menu_text_myaccount")}}</a></li>
+            <li class="title-text-main">
+                <a href="{{ url('company/reports/dashboard') }}">Vendor Dashboard</a>
+            </li>
+            <li class="title-text-main">
+                <a href="{{ route('account') }}">Customer Account</a>
+            </li>
             @endif
-            <li class="title-text-main"><a href="{{ route('Logout') }}">{{__("message.menu_text_logout")}}</a></li>
+            <li class="title-text-main">
+                <a href="{{ route('Logout') }}">{{__("message.menu_text_logout")}}</a>
+            </li>
         </ul>
         </li>
         <li class="user mwishlist">

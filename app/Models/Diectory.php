@@ -26,6 +26,21 @@ class Diectory extends Model
         return $this->hasOne(User::class,'directory_id','id');
     }
 
+    public function applicationUser()
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function directoryContact()
+    {
+        return $this->hasOne(DirectoryContact::class, 'directory_id', 'id');
+    }
+
+    public function directoryLocation()
+    {
+        return $this->hasOne(DiectoryLocation::class, 'directory_id', 'id');
+    }
+
     public function directoryTags()
     {
         return $this->hasMany(DirectoryTags::class, 'directory_id', 'id');

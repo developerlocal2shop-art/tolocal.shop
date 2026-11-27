@@ -29,7 +29,11 @@ class User extends Authenticatable
         'original_password',
         'address',
         'paypal_email',
-        'paypal_merchant_id'
+        'paypal_merchant_id',
+        'directory_id',
+        'profile_status',
+        'user_type',
+        'temp'
     ];
 
     protected $hidden = [

@@ -459,7 +459,7 @@
                 , register_phone: {
                     required: true
                     , number: true
-                    , minlength: 10
+                    , minlength: 9
                     , maxlength: 10
                 },
                 register_country: {

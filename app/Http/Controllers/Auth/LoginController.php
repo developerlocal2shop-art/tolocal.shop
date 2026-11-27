@@ -187,7 +187,7 @@ class LoginController extends Controller
             ])->redirectTo('login');
         }
 
-        if($useremail->directory_id == 0 || $useremail->directory_id == null || $useremail->directory_id == '' || $useremail->directory_id == 1){
+        if($useremail->directory_id == 0 || $useremail->directory_id == null || $useremail->directory_id == '' || $useremail->directory_id == 1 || (int) $useremail->role_id === 1){
             if($this->guard()->validate($this->credentials($request))) {
 
                 if($email_f != $useremail->email){
@@ -308,7 +308,7 @@ class LoginController extends Controller
             ])->redirectTo('competition-login');
         }
 
-        if($useremail->directory_id == 0 || $useremail->directory_id == null || $useremail->directory_id == '' || $useremail->directory_id == 1){
+        if($useremail->directory_id == 0 || $useremail->directory_id == null || $useremail->directory_id == '' || $useremail->directory_id == 1 || (int) $useremail->role_id === 1){
             if($this->guard()->validate($this->credentials($request))) {
 
                 if($email_f != $useremail->email){

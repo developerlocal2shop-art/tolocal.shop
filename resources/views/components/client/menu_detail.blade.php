@@ -251,14 +251,24 @@
                                             <input class="form-control required booking-date-input" title="Select date and time for the desired booking" type="text" name="booking_date" id="booking_date_header" required placeholder="Select date and time for the desired booking">
                                         </div>
                                     @endif
+                                    @php
+                                        $headerBookingServices = data_get($bookingListingData, 'directory_services', []);
+                                    @endphp
                                     <div class="form-group">
-                                        <select class="form-control" name="service">
-                                            @foreach(data_get($bookingListingData, 'directory_services', []) as $headerBookingService)
-                                                @php $headerBookingServiceName = data_get($headerBookingService, 'name', ''); @endphp
-                                                <option value="{{ $headerBookingServiceName }}">{{ $headerBookingServiceName }}</option>
-                                            @endforeach
-                                            <option value="Contact us Content">Contact us Content</option>
-                                        </select>
+                                        <div class="header-booking-service" data-header-booking-service>
+                                            <input type="hidden" name="service" value="Contact us Content" data-header-booking-service-value>
+                                            <button type="button" class="form-control header-booking-service__toggle" aria-haspopup="listbox" aria-expanded="false" data-header-booking-service-toggle>
+                                                <span data-header-booking-service-label>Contact us Content</span>
+                                                <span class="header-booking-service__arrow" aria-hidden="true"></span>
+                                            </button>
+                                            <div class="header-booking-service__options" role="listbox" hidden>
+                                                @foreach($headerBookingServices as $headerBookingService)
+                                                    @php $headerBookingServiceName = data_get($headerBookingService, 'name', ''); @endphp
+                                                    <button type="button" class="header-booking-service__option" role="option" aria-selected="false" data-value="{{ $headerBookingServiceName }}">{{ $headerBookingServiceName }}</button>
+                                                @endforeach
+                                                <button type="button" class="header-booking-service__option" role="option" aria-selected="true" data-value="Contact us Content">Contact us Content</button>
+                                            </div>
+                                        </div>
                                     </div>
                                     @if($headerBookingCategory)
                                         <div class="form-group">
@@ -335,6 +345,60 @@
         </ul>
 
     </nav>
+
+    <script>
+        (function () {
+            document.addEventListener('click', function (event) {
+                var toggle = event.target.closest('[data-header-booking-service-toggle]');
+                if (toggle) {
+                    var serviceSelect = toggle.closest('[data-header-booking-service]');
+                    var options = serviceSelect.querySelector('.header-booking-service__options');
+                    var shouldOpen = options.hidden;
+
+                    document.querySelectorAll('[data-header-booking-service]').forEach(function (item) {
+                        item.querySelector('.header-booking-service__options').hidden = true;
+                        item.querySelector('[data-header-booking-service-toggle]').setAttribute('aria-expanded', 'false');
+                    });
+
+                    options.hidden = !shouldOpen;
+                    toggle.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
+                    return;
+                }
+
+                var option = event.target.closest('.header-booking-service__option');
+                if (option) {
+                    var serviceSelect = option.closest('[data-header-booking-service]');
+                    serviceSelect.querySelector('[data-header-booking-service-value]').value = option.dataset.value;
+                    serviceSelect.querySelector('[data-header-booking-service-label]').textContent = option.textContent.trim();
+                    serviceSelect.querySelectorAll('.header-booking-service__option').forEach(function (item) {
+                        item.setAttribute('aria-selected', item === option ? 'true' : 'false');
+                    });
+                    serviceSelect.querySelector('.header-booking-service__options').hidden = true;
+                    serviceSelect.querySelector('[data-header-booking-service-toggle]').setAttribute('aria-expanded', 'false');
+                    return;
+                }
+
+                document.querySelectorAll('[data-header-booking-service]').forEach(function (item) {
+                    item.querySelector('.header-booking-service__options').hidden = true;
+                    item.querySelector('[data-header-booking-service-toggle]').setAttribute('aria-expanded', 'false');
+                });
+            });
+
+            document.addEventListener('keydown', function (event) {
+                if (event.key !== 'Escape') {
+                    return;
+                }
+
+                document.querySelectorAll('[data-header-booking-service]').forEach(function (item) {
+                    var options = item.querySelector('.header-booking-service__options');
+                    if (!options.hidden) {
+                        options.hidden = true;
+                        item.querySelector('[data-header-booking-service-toggle]').setAttribute('aria-expanded', 'false');
+                    }
+                });
+            });
+        })();
+    </script>
 
     <div class="listing-local-promo">
         <p class="listing-local-promo__text">

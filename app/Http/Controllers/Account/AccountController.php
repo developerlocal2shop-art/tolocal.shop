@@ -14,11 +14,16 @@ use App\Models\AdvertisementQuestions;
 use App\Models\Affiliate;
 use App\Models\CompetitionWinners;
 use App\Models\CustomerClubs;
+use App\Models\DirectoryContact;
+use App\Models\Diectory;
+use App\Models\DiectoryLocation;
+use App\Models\DiectoryTranslation;
 use App\Models\Frontendsetting;
 use App\Models\Instruction;
 use App\Models\OfferWinner;
 use App\Models\ShoppingCard;
 use App\User;
+use App\Services\VendorAccountProvisioner;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
@@ -26,7 +31,9 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 use Intervention\Image\ImageManagerStatic as Image;
+use Stichoza\GoogleTranslate\GoogleTranslate;
 
 class AccountController extends Controller
 {
@@ -57,11 +64,143 @@ class AccountController extends Controller
             }
             $data['userData']  = DB::table('users')->select('id','name','last_name','email','password','role_id')->where('id',$user_id)->first();
 
+            $vendorApplication = null;
+            if ((int) Auth::user()->role_id !== 1) {
+                $directoryApplication = Diectory::where('created_by', $user_id)
+                    ->where('feature_type', 'vendor_application')
+                    ->where('status', 'Inactive')
+                    ->latest('id')
+                    ->first();
 
+                if ($directoryApplication) {
+                    $vendorApplication = (object) [
+                        'company_name' => $directoryApplication->title,
+                        'status' => (string) $directoryApplication->deleted === '1' ? 'rejected' : 'pending',
+                    ];
+                }
+            }
 
-            return view('account.profile', compact('data', 'affiliate', 'subscribe_status', 'myPrizesCount', 'advertisement', 'affiliate'));
+            return view('account.profile', compact('data', 'affiliate', 'subscribe_status', 'myPrizesCount', 'advertisement', 'vendorApplication'));
 
         }
+    }
+
+    public function submitVendorApplication(Request $request, VendorAccountProvisioner $provisioner)
+    {
+        //dd($request->all());
+
+        $user = Auth::user();
+        if ((int) $user->role_id === 1) {
+            return redirect()->route('company.report.dashboard');
+        }
+
+        $validated = $request->validate([
+            'company_name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255'],
+            'contact_number' => ['required', 'string', 'max:40'],
+            'address' => ['required', 'string', 'max:2000'],
+        ]);
+
+        $submissionStatus = DB::transaction(function () use ($user, $validated, $provisioner) {
+            $lockedUser = \App\Models\User::whereKey($user->id)->lockForUpdate()->firstOrFail();
+            if ((int) $lockedUser->role_id === 1) {
+                return 'vendor';
+            }
+
+            $hasPendingApplication = Diectory::where('created_by', $lockedUser->id)
+                ->where('feature_type', 'vendor_application')
+                ->where('status', 'Inactive')
+                ->where('deleted', '0')
+                ->exists();
+            if ($hasPendingApplication) {
+                return 'pending';
+            }
+
+            $slug = Str::limit(Str::slug($validated['company_name']), 80, '') . '-' . $lockedUser->id;
+
+            $directory = new Diectory();
+            $directory->title = $validated['company_name'];
+            $directory->slug = $slug;
+            $directory->description = '';
+            $directory->feature_type = 'vendor_application';
+            $directory->google_analytics_id = '';
+            $directory->status = 'Inactive';
+            $directory->deleted = '0';
+            $directory->created_by = $lockedUser->id;
+            $directory->save();
+
+            $lockedUser->update([
+                'directory_id'  => $directory->id,
+                'profile_status' => '1',
+                'user_type' => 'vendor',
+                'role_id' => '1',
+            ]);
+
+
+            DirectoryContact::create([
+                'directory_id' => $directory->id,
+                'website' => '',
+                'email' => $validated['email'],
+                'phone' => $validated['contact_number'],
+                'facebook' => '',
+                'twitter' => '',
+                'linkedin' => '',
+                'pinterest' => '',
+                'whatsapp' => '',
+                'instagram' => '',
+                'tiktok' => '',
+                'youtube' => '',
+                'snapchat' => '',
+            ]);
+
+            DiectoryLocation::create([
+                'directory_id' => $directory->id,
+                'country_id' => 0,
+                'state_id' => 0,
+                'city_id' => 0,
+                'address' => $validated['address'],
+                'latitude' => 0,
+                'longitude' => 0,
+            ]);
+
+            $provisioner->assignFreePackage($directory);
+
+            $name_en = $validated['company_name'];
+            $description_en = $validated['company_name'].' is a vendor on our platform. We offer a variety of products and services to meet your needs. Visit us for more information.';
+            $weoffer_en = $validated['company_name'].' offers a wide range of products and services to cater to your needs. Explore our offerings and discover what we have in store for you.';
+            $aboutus_en = $validated['company_name'].' is a leading vendor in the industry, committed to providing exceptional products and services to our customers. Learn more about our company and what sets us apart.';
+
+            $languages = Helper::getAllLanguages();
+            $tr = new GoogleTranslate();
+            foreach ($languages as $lang) {
+
+                $title_name              = $tr->setSource('en')->setTarget($lang->code)->translate($name_en);
+                $description_code        = $tr->setSource('en')->setTarget($lang->code)->translate($description_en);
+                $weoffer_val             = $tr->setSource('en')->setTarget($lang->code)->translate($weoffer_en);
+                $aboutus_val             = $tr->setSource('en')->setTarget($lang->code)->translate($aboutus_en);
+
+                $dircttrans = new DiectoryTranslation();
+                $dircttrans->directory_id = $directory->id;
+                $dircttrans->language_id  = $lang->id;
+                $dircttrans->title        = isset($title_name) ? $title_name : $name_en;
+                $dircttrans->description  = isset($description_code) ? $description_code : $description_en;
+                $dircttrans->seo_url      = $slug;
+                $dircttrans->we_offer     = isset($weoffer_val) ? $weoffer_val : $weoffer_en;
+                $dircttrans->about_us     = isset($aboutus_val) ? $aboutus_val : $aboutus_en;
+                $dircttrans->save();
+            }
+
+            return 'submitted';
+        });
+
+        if ($submissionStatus === 'vendor') {
+            return redirect()->route('company.report.dashboard');
+        }
+        if ($submissionStatus === 'pending') {
+            return redirect()->route('account')->with('info', 'You already have a vendor application awaiting review.');
+        }
+
+        return redirect()->route('account')->with('success', 'Your vendor application has been submitted for review.');
     }
 
     public function questionnaire(){
