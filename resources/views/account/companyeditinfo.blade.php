@@ -696,7 +696,7 @@
                                             </div>
                                             <div class="col-md-2" style="border: 1px solid #ccc;">
                                                 @if (!empty($basicData->company_icon))
-                                                <img src="{{env('IMAGE_PATH').''.$basicData->company_icon }}" style="border: 1px solid #ccc; padding: 10px; margin: 25px 45px;">
+                                                <img src="{{env('IMAGE_PATH').''.$basicData->company_icon }}" style="border: 1px solid #ccc; padding: 10px; margin: 15px 0px;">
                                                 @else
                                                 <img src="{{ asset('assets/images/comp.jpg') }}" width="130px" alt="" >
                                                 @endif

@@ -6,7 +6,7 @@
     <div class="page-breadcrumb bg-white">
         <div class="row align-items-center">
             <div class="col-lg-9 col-md-8 col-sm-8">
-                <h4 class="page-title">Vendor Applications</h4>
+                <h4 class="page-title">User Requested for Vendor Applications</h4>
             </div>
         </div>
     </div>
@@ -51,19 +51,19 @@
                                     <td>{{ $application->directoryContact->phone ?? '' }}</td>
                                     <td>{{ $application->directoryLocation->address ?? '' }}</td>
                                     <td>
-                                        <span class="badge {{ (string) $application->deleted === '1' ? 'bg-danger' : 'bg-warning text-dark' }}">
-                                            {{ (string) $application->deleted === '1' ? 'Rejected' : 'Pending' }}
+                                        <span class="badge {{ (string) $application->status === 'Inactive' ? 'bg-danger' : 'bg-warning text-dark' }}">
+                                            {{ (string) $application->status === 'Active' ? 'Approved' : 'Not Approved' }}
                                         </span>
                                     </td>
                                     <td>{{ $application->created_at->format('Y-m-d H:i') }}</td>
                                     <td>
-                                        @if ((string) $application->deleted === '0')
+                                        @if ($application->status === 'Inactive' || $application->status === 'Pending')
                                             <div class="d-flex gap-2">
-                                                <form method="POST" action="{{ route('admin.vendor-applications.approve', $application) }}">
+                                                <form method="POST" action="{{ route('admin.vendor-applications.approve', $application) }}" onsubmit="return confirm('Are you sure you want to approve this vendor application?');">
                                                     @csrf
                                                     <button type="submit" class="btn btn-success btn-sm">Approve</button>
                                                 </form>
-                                                <form method="POST" action="{{ route('admin.vendor-applications.reject', $application) }}">
+                                                <form method="POST" action="{{ route('admin.vendor-applications.reject', $application) }}" onsubmit="return confirm('Are you sure you want to reject this vendor application?');">
                                                     @csrf
                                                     <button type="submit" class="btn btn-danger btn-sm">Reject</button>
                                                 </form>

@@ -79,6 +79,7 @@ class VendorAccountProvisioner
     public function activate(User $user, Diectory $directory): void
     {
         $vendorRole = VRole::where('slug', 'vendor')->firstOrFail();
+        //dd($vendorRole);
         $moduleSlugs = [
             'reports',
             'company-info',
@@ -111,8 +112,8 @@ class VendorAccountProvisioner
         );
 
         $directory->status = 'Active';
-        $directory->deleted = '0';
-        $directory->feature_type = 'none';
+        // $directory->deleted = '0';
+        // $directory->feature_type = 'none';
         $directory->save();
 
         $user->directory_id = $directory->id;

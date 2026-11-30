@@ -65,7 +65,7 @@ class AccountController extends Controller
             $data['userData']  = DB::table('users')->select('id','name','last_name','email','password','role_id')->where('id',$user_id)->first();
 
             $vendorApplication = null;
-            if ((int) Auth::user()->role_id !== 1) {
+            if ((int) Auth::user()->role_id == 1) {
                 $directoryApplication = Diectory::where('created_by', $user_id)
                     ->where('feature_type', 'vendor_application')
                     ->where('status', 'Inactive')
@@ -75,10 +75,12 @@ class AccountController extends Controller
                 if ($directoryApplication) {
                     $vendorApplication = (object) [
                         'company_name' => $directoryApplication->title,
-                        'status' => (string) $directoryApplication->deleted === '1' ? 'rejected' : 'pending',
+                        'status' => $directoryApplication->status,
                     ];
                 }
             }
+
+            //dd($vendorApplication);
 
             return view('account.profile', compact('data', 'affiliate', 'subscribe_status', 'myPrizesCount', 'advertisement', 'vendorApplication'));
 

@@ -23,27 +23,33 @@ class VendorApplicationController extends Controller
 
     public function approve(Diectory $application, VendorAccountProvisioner $provisioner)
     {
-        $approved = DB::transaction(function () use ($application, $provisioner) {
+        $approvalResult = DB::transaction(function () use ($application, $provisioner) {
             $application = Diectory::whereKey($application->id)->lockForUpdate()->firstOrFail();
             if (
                 $application->feature_type !== 'vendor_application'
                 || $application->status !== 'Inactive'
-                || (string) $application->deleted !== '0'
             ) {
-                return false;
+                return 'already_reviewed';
             }
 
             $user = User::whereKey($application->created_by)->lockForUpdate()->firstOrFail();
-            if ((int) $user->role_id === 1 || (int) $user->directory_id > 1) {
-                abort(409, 'This account is already linked to a vendor.');
+            if (
+                (int) $user->directory_id > 1
+                && (int) $user->directory_id !== (int) $application->id
+            ) {
+                return 'already_linked';
             }
 
             $provisioner->activate($user, $application);
 
-            return true;
+            return 'approved';
         });
 
-        if (!$approved) {
+        if ($approvalResult === 'already_linked') {
+            return back()->with('error', 'This account is already linked to a vendor.');
+        }
+
+        if ($approvalResult !== 'approved') {
             return back()->with('error', 'This vendor application has already been reviewed.');
         }
 
@@ -57,13 +63,16 @@ class VendorApplicationController extends Controller
             if (
                 $application->feature_type !== 'vendor_application'
                 || $application->status !== 'Inactive'
-                || (string) $application->deleted !== '0'
             ) {
                 return false;
             }
 
-            $application->deleted = '1';
+            $user = User::whereKey($application->created_by)->lockForUpdate()->firstOrFail();
+            $application->status = 'Inactive';
+            //$application->deleted = '1';
             $application->save();
+            $user->directory_id = 0;
+            $user->save();
 
             return true;
         });
