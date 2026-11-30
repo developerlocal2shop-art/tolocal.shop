@@ -28,8 +28,8 @@
                                 <th>#</th>
                                 <th>Customer</th>
                                 <th>Company</th>
-                                <th>Directory Email</th>
-                                <th>Contact Number</th>
+                                <th> Email</th>
+                                <th>Contact</th>
                                 <th>Address</th>
                                 <th>Status</th>
                                 <th>Submitted</th>
