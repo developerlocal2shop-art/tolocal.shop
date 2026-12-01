@@ -289,27 +289,6 @@ class Listing extends Controller
         $substringToRemove = "'";
         $latitude_session = $this->removeSubstring($latitude, $substringToRemove);
         $longitude_session= $this->removeSubstring($longitude, $substringToRemove);
-        $locality = $this->get_city_lat_long($latitude_session, $longitude_session);
-
-        if (session('filter_city')){
-            if(session('filter_city') == 'globally'){
-                try{
-                    $address = $geoData['geoplugin_city'];
-                } catch (Exception $e) {
-                    $address = 'sweden';
-                }
-            }else{
-                $address 			= session('filter_city');
-            }
-		}else{
-            try{
-                $address = $geoData['geoplugin_city'];
-            } catch (Exception $e) {
-                $address = 'sweden';
-            }
-		}
-        $getLatLog = $this->get_lat_long($address);
-        DB::enableQueryLog();
 
         $distance_default = Distancesetting::where('status','Active')->where('default_distance','yes')->orderBy('id', 'asc')->first();
         $directoryDetailsData = DB::table('directory as dt')
@@ -352,7 +331,6 @@ class Listing extends Controller
 
             $directoryDetailsData = $directoryDetailsData->addSelect('directory_tags.tags_id');
             $directoryDetailsData = $directoryDetailsData->leftjoin('directory_tags', 'dt.id', '=', 'directory_tags.directory_id');
-            $directoryDetailsData = $directoryDetailsData->leftJoin('tag_translations', 'directory_tags.tags_id', '=', 'tag_translations.tag_id');
 
         }
 
@@ -380,19 +358,20 @@ class Listing extends Controller
                         });
 
                         // Fetch tag translations
-                        $tagTranslations = DB::table('tag_translations')->select('tag_id')->where('language_id', $language_id)->where('title', 'like', '%' . $searchTerm . '%')->get();
-                        if (!$tagTranslations->isEmpty()) {
-                            foreach ($tagTranslations as $tagTranslation) {
-                                $query->orWhereRaw('FIND_IN_SET(?, lc_directory_tags.tags_id)', [$tagTranslation->tag_id]);
-                            }
+                        $tagIds = DB::table('tag_translations')
+                            ->where('language_id', $language_id)
+                            ->where('title', 'like', '%' . $searchTerm . '%')
+                            ->pluck('tag_id');
+                        if ($tagIds->isNotEmpty()) {
+                            $query->orWhereIn('directory_tags.tags_id', $tagIds);
                         }
 
                         // Fetch trademark
-                        $trademark = DB::table('trademarks')->select('id')->where('name', 'like', '%' . $searchTerm . '%')->get();
-                        if ($trademark) {
-                            foreach ($trademark as $trademarkval) {
-                            $query->orWhereRaw('FIND_IN_SET(?, lc_directory_media_trademarks_image.trademark_id)', [$trademarkval->id]);
-                            }
+                        $trademarkIds = DB::table('trademarks')
+                            ->where('name', 'like', '%' . $searchTerm . '%')
+                            ->pluck('id');
+                        if ($trademarkIds->isNotEmpty()) {
+                            $query->orWhereIn('directory_media_trademarks_image.trademark_id', $trademarkIds);
                         }
                 }
 
@@ -447,9 +426,7 @@ class Listing extends Controller
                     }
                 }
                 if (!empty($trademarkUrls)) {
-                    foreach ($trademarkUrls as $tradval) {
-                        $query->orwhereRaw('FIND_IN_SET("' . $tradval . '",lc_dt_trad.trademark_id )');
-                    }
+                    $query->orWhereIn('lc_dt_trad.trademark_id', $trademarkUrls);
                 }
                 if (!empty($timeSelectedUrls)) {
 

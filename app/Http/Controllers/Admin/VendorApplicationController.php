@@ -26,8 +26,7 @@ class VendorApplicationController extends Controller
         $approvalResult = DB::transaction(function () use ($application, $provisioner) {
             $application = Diectory::whereKey($application->id)->lockForUpdate()->firstOrFail();
             if (
-                $application->feature_type !== 'vendor_application'
-                || $application->status !== 'Inactive'
+                $application->feature_type !== 'vendor_application' || $application->status !== 'Inactive'
             ) {
                 return 'already_reviewed';
             }

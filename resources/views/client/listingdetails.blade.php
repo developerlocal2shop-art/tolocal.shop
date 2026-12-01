@@ -3456,6 +3456,7 @@
             , mapPopupType: 'venue'
             , useTextIcon: false
         }
+        var settings = $.extend({}, defaults, options);
 
         /*
         ====================================================
