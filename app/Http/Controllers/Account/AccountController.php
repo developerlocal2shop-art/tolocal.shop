@@ -68,7 +68,7 @@ class AccountController extends Controller
             if ((int) Auth::user()->role_id == 1) {
                 $directoryApplication = Diectory::where('created_by', $user_id)
                     ->where('feature_type', 'vendor_application')
-                    ->where('status', 'Inactive')
+                    //->where('status', 'Inactive')
                     ->latest('id')
                     ->first();
 

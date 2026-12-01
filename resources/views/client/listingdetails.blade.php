@@ -566,7 +566,10 @@
 </div>
 
 <main>
-    <?php if(!empty($data['directory_media_cover'])){ ?>
+    <?php
+
+
+        if(count($data['directory_media_cover']) > 0){ ?>
         <div id="listing_banner" class="owl-carousel owl-theme">
             <?php foreach($data['directory_media_cover'] as $rowgallery){ ?>
                 <div class="item">

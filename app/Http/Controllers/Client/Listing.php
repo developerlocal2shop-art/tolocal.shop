@@ -143,154 +143,145 @@ class Listing extends Controller
     }
 
 
-
     public function index(Request $request)
     {
 
-        set_time_limit(300);
         Helper::countwebsite();
-        $language_id = Helper::getselectedLanguage(); // get selected language Id
+        $language_id = Helper::getselectedLanguage();
         $allParentcategory = Helper::getAllParentCategory();
 
-        if (isset($_SERVER['QUERY_STRING'])) {
-            $query  = explode('&', $_SERVER['QUERY_STRING']);
-        } else {
-            $query = [];
-        }
+        // 2. Normalize URL filters --------------------------------------------------
         $params = $this->params;
-        $configData = array();
-        if (!empty($query[0])) {
-            foreach ($query as $param) {
-                list($name, $value) = explode('=', $param);
-                $params[urldecode($name)][] = urldecode($value);
+        foreach ($request->query() as $key => $value) {
+            $params[$key] = is_array($value) ? $value : [$value];
+        }
+        $filterKeys = [
+            'cat'           => 'categoryUrls',
+            'amenity'       => 'amenityUrls',
+            'trademark'     => 'trademarkUrls',
+            'tags'          => 'tagsUrls',
+            'search_string' => 'searchstringUrls',
+            'filters'       => 'filtersUrls',
+            'timeSelected'  => 'timeSelectedUrls',
+            'subcat'        => 'subcategoryUrls',
+        ];
+
+        $filterData = [];
+        foreach ($filterKeys as $paramKey => $filterKey) {
+            $values = $params[$paramKey] ?? [];
+            if (!is_array($values)) {
+                $values = [$values];
             }
+            $filterData[$filterKey] = array_values(array_unique(
+                array_filter($values, function ($value) {
+                    return $value !== null && $value !== '';
+                })
+            ));
         }
 
-        $configData = array_filter([
-            'categoryUrls' => $params['cat'] ?? null,
-            'amenityUrls' => $params['amenity'] ?? null,
-            'trademarkUrls' => $params['trademark'] ?? null,
-            'tagsUrls' => $params['tags'] ?? null,
-            'searchstringUrls' => $params['search_string'] ?? null,
-            'filtersUrls' => $params['filters'] ?? null,
-            'timeSelectedUrls' => $params['timeSelected'] ?? null,
-            'subcategoryUrls' => $params['subcat'] ?? null,
-        ]);
+        $categoryUrls     = $filterData['categoryUrls'];
+        $subcategoryUrls  = $filterData['subcategoryUrls'];
+        $amenityUrls      = $filterData['amenityUrls'];
+        $trademarkUrls    = $filterData['trademarkUrls'];
+        $tagsUrls         = $filterData['tagsUrls'];
+        $filtersUrls      = $filterData['filtersUrls'];
+        $timeSelectedUrls = $filterData['timeSelectedUrls'];
+        $searchstringUrls = $filterData['searchstringUrls'];
 
-        $filterData = $configData;
-
-        $categoryUrls = [];
-        $subcategoryUrls = [];
-        $amenityUrls = [];
-        $filtersUrls = [];
-        $trademarkUrls = [];
-        $tagsUrls = [];
-        $timeSelectedUrls = [];
-        if (array_key_exists('categoryUrls', $filterData)) {
-            if (!empty($filterData['categoryUrls'])) {
-                $categoryUrls =  array_unique($filterData['categoryUrls']);
-            }
-        }
-        if (array_key_exists('amenityUrls', $filterData)) {
-            if (!empty($filterData['amenityUrls'])) {
-                $amenityUrls =  array_unique($filterData['amenityUrls']);
-            }
-        }
-        if (array_key_exists('trademarkUrls', $filterData)) {
-            if (!empty($filterData['trademarkUrls'])) {
-                $trademarkUrls =  array_unique($filterData['trademarkUrls']);
-            }
-        }
-        if (array_key_exists('tagsUrls', $filterData)) {
-            if (!empty($filterData['tagsUrls'])) {
-                $tagsUrls =  array_unique($filterData['tagsUrls']);
-            }
-        }
-        if (array_key_exists('searchstringUrls', $filterData)) {
-            if (!empty($filterData['searchstringUrls'])) {
-                $searchstringUrls =  array_unique($filterData['searchstringUrls']);
-            }
-        }
-        if (array_key_exists('filtersUrls', $filterData)) {
-            if (!empty($filterData['filtersUrls'])) {
-                $filtersUrls =  array_unique($filterData['filtersUrls']);
-            }
-        }
-        if (array_key_exists('subcategoryUrls', $filterData)) {
-            if (!empty($filterData['subcategoryUrls'])) {
-                $subcategoryUrls =  array_unique($filterData['subcategoryUrls']);
-            }
-        }
-        if (array_key_exists('timeSelectedUrls', $filterData)) {
-            if (!empty($filterData['timeSelectedUrls'])) {
-                $timeSelectedUrls =  array_unique($filterData['timeSelectedUrls']);
-            }
-        }
-
+        // --------------------------------------------------
+        // 3. Get selected location
+        // --------------------------------------------------
         $manualCitySelected = session('location_selection_source') === 'manual';
-        $city_name = $request->filled('city_name')
-            ? $request->input('city_name')
-            : ($manualCitySelected ? (session('url_city_name') ?: session('filter_city')) : null);
-
+        $city_name = $request->filled('city_name') ? $request->input('city_name') : (
+                $manualCitySelected ? (session('url_city_name') ?: session('filter_city')) : null
+            );
 
         $url_city_name = $manualCitySelected ? session('url_city_name') : null;
+        $geoData = null;
+        $user_ip = $request->ip();
+
+        // Default coordinates
+        $latitude1  = '57.107118';
+        $longitude1 = '12.252091';
+
         if (
-            $url_city_name
-            && strtolower($url_city_name) !== 'globally'
-            && is_numeric(session('url_latitude'))
-            && is_numeric(session('url_longitude'))
+            $url_city_name &&
+            strtolower($url_city_name) !== 'globally' &&
+            is_numeric(session('url_latitude')) &&
+            is_numeric(session('url_longitude'))
         ) {
-            $latitude1  = session()->get('url_latitude');
-            $longitude1 = session()->get('url_longitude');
-        }else if (!empty($city_name) && ($city_name != 'globally')) {
+            $latitude1  = session('url_latitude');
+            $longitude1 = session('url_longitude');
+        } elseif (!empty($city_name) && $city_name != 'globally') {
 
             $getLatLog_city_url = $this->get_lat_long($city_name);
-            if($getLatLog_city_url){
-                $latitude1       =       $getLatLog_city_url[0];
-                $longitude1      =       $getLatLog_city_url[1];
-            }else{
-                $latitude1       =       session('latitude_city');
-                $longitude1      =       session('logitude_city');
+
+            if (
+                !empty($getLatLog_city_url) &&
+                isset($getLatLog_city_url[0], $getLatLog_city_url[1]) &&
+                is_numeric($getLatLog_city_url[0]) &&
+                is_numeric($getLatLog_city_url[1])
+            ) {
+                $latitude1  = $getLatLog_city_url[0];
+                $longitude1 = $getLatLog_city_url[1];
+            } else {
+                if (
+                    is_numeric(session('latitude_city')) &&
+                    is_numeric(session('logitude_city'))
+                ) {
+                    $latitude1  = session('latitude_city');
+                    $longitude1 = session('logitude_city');
+                }
             }
             $request->session()->put('filter_city', $city_name);
 
-        }else{
+        } else {
 
             if (is_numeric(session('latitude')) && is_numeric(session('logitude'))) {
                 $latitude1  = session('latitude');
                 $longitude1 = session('logitude');
-            } elseif ($manualCitySelected && session()->has('latitude_city')) {
+            } elseif (
+                $manualCitySelected &&
+                is_numeric(session('latitude_city')) &&
+                is_numeric(session('logitude_city'))
+            ) {
                 $latitude1  = session('latitude_city');
                 $longitude1 = session('logitude_city');
-            } else {
-                $user_ip = request()->ip();
-                $latitude1  = '57.107118';
-                $longitude1 = '12.252091';
-                if ($user_ip && $user_ip != '127.0.0.1' && $user_ip != '::1') {
-                    $geoData = Helper::userCurrentLocationDetailsOnIpAddress($user_ip);
-                    if (!empty($geoData)
-                        && isset($geoData['lat'])
-                        && isset($geoData['lon'])
-                        && $geoData['lat'] != ''
-                        && $geoData['lon'] != ''
-                    ) {
-                        $latitude1  = $geoData['lat'];
-                        $longitude1 = $geoData['lon'];
-                    }
+            } elseif ( $user_ip && !in_array($user_ip, ['127.0.0.1', '::1'])) {
+                // External IP location lookup
+                $geoData = Helper::userCurrentLocationDetailsOnIpAddress($user_ip);
+                if (
+                    !empty($geoData) &&
+                    isset($geoData['lat'], $geoData['lon']) &&
+                    is_numeric($geoData['lat']) &&
+                    is_numeric($geoData['lon'])
+                ) {
+                    $latitude1  = $geoData['lat'];
+                    $longitude1 = $geoData['lon'];
                 }
             }
         }
 
-        $latitude        =       "'$latitude1'";
-        $longitude       =       "'$longitude1'";
+        // Validate coordinates
+        if ( !is_numeric($latitude1) || !is_numeric($longitude1)) {
+            $latitude1  = '57.107118';
+            $longitude1 = '12.252091';
+        }
 
-        //dd($latitude, $longitude, $city_name, session()->get('url_latitude') );
+        $latitude1  = (float) $latitude1;
+        $longitude1 = (float) $longitude1;
+        $latitude_session  = (string) $latitude1;
+        $longitude_session = (string) $longitude1;
 
-        $substringToRemove = "'";
-        $latitude_session = $this->removeSubstring($latitude, $substringToRemove);
-        $longitude_session= $this->removeSubstring($longitude, $substringToRemove);
 
-        $distance_default = Distancesetting::where('status','Active')->where('default_distance','yes')->orderBy('id', 'asc')->first();
+        // 4. Get distance settings --------------------------------------------
+
+        $distance_default = Distancesetting::where('status', 'Active')
+            ->where('default_distance', 'yes')->orderBy('id', 'asc')->first();
+
+        $distance = session('distance')?? optional($distance_default)->to_distance ?? '';
+
+        // 5. Initialize main directory query -----------------------------------
         $directoryDetailsData = DB::table('directory as dt')
             ->select(
                 'dt.*',
@@ -300,207 +291,683 @@ class Listing extends Controller
                 'directory_location.address',
                 'dt_cat.category_id AS dir_cat_id',
                 'dt_sub_cat.sub_category_id AS dir_sub_cat_id',
-                'directory_media_trademarks_image.trademark_id',
-                Helper::haversineDistanceExpression($latitude1, $longitude1),
+                'directory_media_trademarks_image.trademark_id'
+            )
+            ->addSelect(
+                Helper::haversineDistanceExpression( $latitude1, $longitude1 )
             );
 
-            $directoryDetailsData = $directoryDetailsData->leftjoin('directory_media_trademarks_image', 'dt.id', '=', 'directory_media_trademarks_image.directory_id');
-            $directoryDetailsData = $directoryDetailsData->leftjoin('directory_location', 'dt.id', '=', 'directory_location.directory_id');
-            $directoryDetailsData = $directoryDetailsData->leftjoin('directory_category as dt_cat', 'dt.id', '=', 'dt_cat.directory_id');
-            $directoryDetailsData = $directoryDetailsData->leftjoin('directory_sub_category as dt_sub_cat', 'dt.id', '=', 'dt_sub_cat.directory_id');
+        // Existing joins retained for Blade compatibility
+        $directoryDetailsData->leftJoin(
+            'directory_media_trademarks_image', 'dt.id','=','directory_media_trademarks_image.directory_id'
+        );
+        $directoryDetailsData->leftJoin(
+            'directory_location','dt.id', '=','directory_location.directory_id'
+        );
+        $directoryDetailsData->leftJoin(
+            'directory_category as dt_cat', 'dt.id', '=', 'dt_cat.directory_id'
+        );
+        $directoryDetailsData->leftJoin(
+            'directory_sub_category as dt_sub_cat', 'dt.id', '=', 'dt_sub_cat.directory_id'
+        );
+
+        // 6. Schedule filter--------------------------------------------------
 
         if (!empty($timeSelectedUrls)) {
-            $directoryDetailsData = $directoryDetailsData->addSelect('ds.day','ds.is_closed','ds.open_time','ds.close_time');
-            $directoryDetailsData = $directoryDetailsData->leftjoin('directory_schedule as ds', 'dt.id', '=', 'ds.directory_id');
-            $current_day = date('l', strtotime(date("y-m-d")));
-            $directoryDetailsData = $directoryDetailsData->Where('ds.day', strtolower($current_day));
+            $directoryDetailsData->addSelect(
+                'ds.day',
+                'ds.is_closed',
+                'ds.open_time',
+                'ds.close_time'
+            );
+            $directoryDetailsData->leftJoin(
+                'directory_schedule as ds',
+                'dt.id',
+                '=',
+                'ds.directory_id'
+            );
+            $current_day = strtolower(date('l'));
+            $directoryDetailsData->where(
+                'ds.day',
+                $current_day
+            );
         }
 
-        if (!empty($filtersUrls) && $filtersUrls[0] == 'relevant-listings') {
-            $directoryDetailsData = $directoryDetailsData->rightjoin('plan_subscriptions as plan_s', 'dt.id', '=', 'plan_s.subscriber_id');
-            $directoryDetailsData = $directoryDetailsData->rightjoin('plans', 'plan_s.plan_id', '=', 'plans.id');
-            $directoryDetailsData = $directoryDetailsData->rightjoin('viewed_listings_counters', 'plan_s.subscriber_id', '=', 'viewed_listings_counters.directory_id');
+        // 7. Relevant listings filter-----------------------------------------------
+
+        if (
+            !empty($filtersUrls) &&
+            $filtersUrls[0] == 'relevant-listings'
+        ) {
+            $directoryDetailsData->rightJoin(
+                'plan_subscriptions as plan_s',
+                'dt.id',
+                '=',
+                'plan_s.subscriber_id'
+            );
+            $directoryDetailsData->rightJoin(
+                'plans',
+                'plan_s.plan_id',
+                '=',
+                'plans.id'
+            );
+            $directoryDetailsData->rightJoin(
+                'viewed_listings_counters',
+                'plan_s.subscriber_id',
+                '=',
+                'viewed_listings_counters.directory_id'
+            );
         }
+
+        // 8. Conditional joins--------------------------------------------------
+
         if (!empty($amenityUrls)) {
-            $directoryDetailsData = $directoryDetailsData->leftjoin('directory_amenities as dt_ame', 'dt.id', '=', 'dt_ame.directory_id');
+            $directoryDetailsData->leftJoin(
+                'directory_amenities as dt_ame', 'dt.id', '=', 'dt_ame.directory_id'
+            );
         }
+
         if (!empty($trademarkUrls)) {
-            $directoryDetailsData = $directoryDetailsData->leftjoin('directory_media_trademarks_image as dt_trad', 'dt.id', '=', 'dt_trad.directory_id');
-        }
-        if (!empty($tagsUrls) || !empty($filterData['searchstringUrls']) && array_filter($filterData['searchstringUrls'], 'strlen') !== []) {
-
-            $directoryDetailsData = $directoryDetailsData->addSelect('directory_tags.tags_id');
-            $directoryDetailsData = $directoryDetailsData->leftjoin('directory_tags', 'dt.id', '=', 'directory_tags.directory_id');
-
+            $directoryDetailsData->leftJoin(
+                'directory_media_trademarks_image as dt_trad', 'dt.id', '=', 'dt_trad.directory_id'
+            );
         }
 
+        if ( !empty($tagsUrls) || !empty($searchstringUrls) ) {
+            $directoryDetailsData->addSelect(
+                'directory_tags.tags_id'
+            );
+            $directoryDetailsData->leftJoin(
+                'directory_tags',
+                'dt.id',
+                '=',
+                'directory_tags.directory_id'
+            );
+        }
 
-        $directoryDetailsData = $directoryDetailsData->where(function ($query) use ($filterData, $categoryUrls,$subcategoryUrls,$tagsUrls,$language_id, $amenityUrls, $filtersUrls, $timeSelectedUrls, $trademarkUrls) {
 
-                if (!empty($filterData['searchstringUrls']) && array_filter($filterData['searchstringUrls'], 'strlen') !== []) {
-                    $searchTerm = $filterData['searchstringUrls'][0];
-                        $query->where('dt.title', 'like', '%' . $searchTerm . '%');
-                        $query->orWhereRaw("
-                            TRIM(
-                                REGEXP_REPLACE(
-                                    REGEXP_REPLACE(lc_directory_location.address, '[0-9]+', ''),
-                                    '\\\\s+,', ','
-                                )
-                            ) LIKE ?
-                        ", ['%' . trim($searchTerm) . '%']);
+        // 9. Prepare search data -----------------------------------------------
 
-                        $query->orWhereExists(function ($q) use ($searchTerm) {
-                            $q->select(DB::raw(1))
-                            ->from('advertisement_questions as aq')
-                            ->join('advertisement as ad', 'aq.advertisement_id', '=', 'ad.id')
-                            ->whereColumn('aq.company_id', 'dt.id')
-                            ->where('ad.heading', 'LIKE', "%{$searchTerm}%");
-                        });
+        $searchTerm = !empty($searchstringUrls) ? trim($searchstringUrls[0]) : null;
+        $tagIds = collect();
+        $trademarkIds = collect();
 
-                        // Fetch tag translations
-                        $tagIds = DB::table('tag_translations')
-                            ->where('language_id', $language_id)
-                            ->where('title', 'like', '%' . $searchTerm . '%')
-                            ->pluck('tag_id');
-                        if ($tagIds->isNotEmpty()) {
-                            $query->orWhereIn('directory_tags.tags_id', $tagIds);
-                        }
+        // Fetch matching tags only when searching
+        if (!empty($searchTerm)) {
+            $tagIds = DB::table('tag_translations')
+                ->where('language_id', $language_id)
+                ->where('title', 'like', '%' . $searchTerm . '%')
+                ->pluck('tag_id');
+            $trademarkIds = DB::table('trademarks')
+                ->where('name', 'like', '%' . $searchTerm . '%')
+                ->pluck('id');
+        }
 
-                        // Fetch trademark
-                        $trademarkIds = DB::table('trademarks')
-                            ->where('name', 'like', '%' . $searchTerm . '%')
-                            ->pluck('id');
-                        if ($trademarkIds->isNotEmpty()) {
-                            $query->orWhereIn('directory_media_trademarks_image.trademark_id', $trademarkIds);
-                        }
+        // 10. Apply all existing filters -----------------------------------------------
+        $directoryDetailsData->where(function ($query) use (
+            $searchTerm,
+            $tagIds,
+            $trademarkIds,
+            $categoryUrls,
+            $subcategoryUrls,
+            $tagsUrls,
+            $amenityUrls,
+            $trademarkUrls,
+            $timeSelectedUrls,
+            $user_ip,
+            &$geoData
+        ) {
+
+            // Keyword search
+            if (!empty($searchTerm)) {
+                $query->where(
+                    'dt.title',
+                    'like',
+                    '%' . $searchTerm . '%'
+                );
+                $query->orWhereRaw("
+                    TRIM(
+                        REGEXP_REPLACE(
+                            REGEXP_REPLACE(
+                                lc_directory_location.address,
+                                '[0-9]+',
+                                ''
+                            ),
+                            '\\\\s+,',
+                            ','
+                        )
+                    ) LIKE ?
+                ", ['%' . $searchTerm . '%']);
+
+                // Advertisement heading search
+                $query->orWhereExists(function ($q) use ($searchTerm) {
+                    $q->select(DB::raw(1))
+                        ->from('advertisement_questions as aq')
+                        ->join(
+                            'advertisement as ad',
+                            'aq.advertisement_id',
+                            '=',
+                            'ad.id'
+                        )
+                        ->whereColumn(
+                            'aq.company_id',
+                            'dt.id'
+                        )
+                        ->where(
+                            'ad.heading',
+                            'LIKE',
+                            '%' . $searchTerm . '%'
+                        );
+                });
+
+                // Tag search
+                if ($tagIds->isNotEmpty()) {
+                    $query->orWhereIn(
+                        'directory_tags.tags_id',
+                        $tagIds
+                    );
                 }
 
-                if (!empty($categoryUrls) && empty($subcategoryUrls) && empty($tagsUrls) ) {
-                    //dd($categoryUrls);
-                    if (!empty($categoryUrls) && $categoryUrls[0] != 'all') {
-                        $query->WhereIn('dt_cat.category_id', $categoryUrls);
-                        //$query->WhereIn('dt_sub_cat.sub_category_id', $categoryUrls);
-                    }
-                }else if (!empty($categoryUrls) && !empty($subcategoryUrls) && empty($tagsUrls) ) {
-                    if (!empty($categoryUrls) && $categoryUrls[0] != 'all') {
-                        $query->WhereIn('dt_cat.category_id', $categoryUrls);
-                    }
-                    if (!empty($subcategoryUrls) && $subcategoryUrls[0] != 'all') {
-                        $query->WhereIn('dt_sub_cat.sub_category_id', $subcategoryUrls);
-                    }
-                }else if (!empty($categoryUrls) && !empty($subcategoryUrls) && !empty($tagsUrls) ) {
-                    if (!empty($categoryUrls) && $categoryUrls[0] != 'all') {
-                        $query->WhereIn('dt_cat.category_id', $categoryUrls);
-                    }
-                    if (!empty($subcategoryUrls) && $subcategoryUrls[0] != 'all') {
-                        $query->WhereIn('dt_sub_cat.sub_category_id', $subcategoryUrls);
-                    }
-                    if (!empty($tagsUrls)) {
-                        $query->WhereIn('directory_tags.tags_id', $tagsUrls);
-                    }
-                }else if (empty($categoryUrls) && !empty($subcategoryUrls) && !empty($tagsUrls) ) {
-
-                    if (!empty($subcategoryUrls) && $subcategoryUrls[0] != 'all') {
-                        $query->WhereIn('dt_sub_cat.sub_category_id', $subcategoryUrls);
-                    }
-                    $query->WhereIn('directory_tags.tags_id', $tagsUrls);
-
-                }else if (!empty($categoryUrls) && empty($subcategoryUrls) && !empty($tagsUrls) ) {
-
-                    if (!empty($categoryUrls) && $categoryUrls[0] != 'all') {
-                        $query->WhereIn('dt_cat.category_id', $categoryUrls);
-                    }
-                    $query->WhereIn('directory_tags.tags_id', $tagsUrls);
-
-                }else if (empty($categoryUrls) && !empty($subcategoryUrls) && empty($tagsUrls) ) {
-                    if (!empty($subcategoryUrls) && $subcategoryUrls[0] != 'all') {
-                        $query->WhereIn('dt_sub_cat.sub_category_id', $subcategoryUrls);
-                    }
-                }else if (empty($categoryUrls) && empty($subcategoryUrls) && !empty($tagsUrls) ) {
-                    $query->WhereIn('directory_tags.tags_id', $tagsUrls);
+                // Trademark search
+                if ($trademarkIds->isNotEmpty()) {
+                    $query->orWhereIn(
+                        'directory_media_trademarks_image.trademark_id',
+                        $trademarkIds
+                    );
                 }
+            }
 
-                if (!empty($amenityUrls)) {
-                    foreach ($amenityUrls as $ameval) {
-                        $query->orwhereRaw('FIND_IN_SET("' . $ameval . '",lc_dt_ame.amenities_id)');
-                    }
+            // Category filter
+            if ( !empty($categoryUrls) && $categoryUrls[0] != 'all' ) {
+                $query->whereIn(
+                    'dt_cat.category_id', $categoryUrls
+                );
+            }
+
+            // Subcategory filter
+            if (  !empty($subcategoryUrls) && $subcategoryUrls[0] != 'all') {
+                $query->whereIn(
+                    'dt_sub_cat.sub_category_id',
+                    $subcategoryUrls
+                );
+            }
+
+            // Tags filter
+            if (!empty($tagsUrls)) {
+                $query->whereIn(
+                    'directory_tags.tags_id',
+                    $tagsUrls
+                );
+            }
+
+            // Amenities filter
+            if (!empty($amenityUrls)) {
+                foreach ($amenityUrls as $ameval) {
+                    $query->orWhereRaw(
+                        'FIND_IN_SET(?, lc_dt_ame.amenities_id)',
+                        [$ameval]
+                    );
                 }
-                if (!empty($trademarkUrls)) {
-                    $query->orWhereIn('lc_dt_trad.trademark_id', $trademarkUrls);
-                }
-                if (!empty($timeSelectedUrls)) {
+            }
 
-                    $user_ip = request()->ip(); //getenv('REMOTE_ADDR');
-                    $geoData = Helper::userCurrentLocationDetailsOnIpAddress($user_ip);
-                    if($user_ip=='127.0.0.1' || $user_ip=='::1' || $user_ip=='localhost' ){
-                        $timezone = 'Asia/Kolkata';
-                    }else{
-                        //$timezone = $geoData["geoplugin_timezone"];
-                        $timezone = isset($geoData['timezone']) && !empty($geoData['timezone'])
-                        ? $geoData['timezone']
-                        : 'Europe/Stockholm'; // fallback timezone
-                    }
-                    date_default_timezone_set($timezone);
+            // Trademark filter
+            if (!empty($trademarkUrls)) {
+                $query->orWhereIn(
+                    'lc_dt_trad.trademark_id', $trademarkUrls
+                );
+            }
 
-                    $info = getdate();
-                    $date = $info['mday'];
-                    $month = $info['mon'];
-                    $year = $info['year'];
-                    $hour = $info['hours'];
-                    $min = $info['minutes'];
-                    $sec = $info['seconds'];
-                    $time_curr = $hour.':'.$min;
-                    if($timeSelectedUrls[0]=="open_companies"){
-                        $query->Where('ds.open_time','<=', $time_curr)->where('ds.close_time', '>=', $time_curr);
-                    }
-                    if($timeSelectedUrls[0]=="closed_companies"){
-                        $query->where('ds.close_time', '<=', $time_curr);
+            // Open / Closed company filter
+            if (!empty($timeSelectedUrls)) {
+                // Reuse existing location response
+                if ($geoData === null) {
+                    if ( $user_ip && !in_array($user_ip, ['127.0.0.1', '::1'])) {
+                        $geoData = Helper::userCurrentLocationDetailsOnIpAddress( $user_ip );
                     }
                 }
 
+                if ( in_array($user_ip, ['127.0.0.1', '::1']) ) {
+                    $timezone = 'Asia/Kolkata';
+                } else {
+                    $timezone = !empty($geoData['timezone']) ? $geoData['timezone'] : 'Europe/Stockholm';
+                }
+
+                // Use local timezone without changing global PHP timezone
+                try {
+                    $time_curr = \Carbon\Carbon::now($timezone)->format('H:i');
+                } catch (\Exception $e) {
+                    $time_curr = \Carbon\Carbon::now('Europe/Stockholm')->format('H:i');
+                }
+
+                if ($timeSelectedUrls[0] == 'open_companies') {
+                    $query->where( 'ds.open_time', '<=', $time_curr )->where( 'ds.close_time', '>=', $time_curr );
+                }
+
+                if ($timeSelectedUrls[0] == 'closed_companies') {
+                    $query->where( 'ds.close_time', '<=', $time_curr );
+                }
+            }
         });
 
 
-        if (!empty($city_name) && ($city_name != 'globally')) {
-            $directoryDetailsData = $directoryDetailsData->where('directory_location.city_name',  'like', '%' . $city_name . '%');
+        // City filter --------------------------------------------------
+
+        if ( !empty($city_name) && $city_name != 'globally' ) {
+            $directoryDetailsData->where( 'directory_location.city_name', 'like', '%' . $city_name . '%');
         }
-        $distance = session('distance') ?? $distance_default->to_distance ?? '';
-        if ($distance) {
-            $directoryDetailsData->having('distance', '<', $distance);
+
+        // 12. Distance filter ------------------------------------------
+        if ($distance !== '' && $distance !== null) {
+            $directoryDetailsData->having( 'distance', '<', $distance );
         }
+
+        // 13. Sorting --------------------------------------------------
         if (!empty($filtersUrls)) {
             if ($filtersUrls[0] == 'mostpopular') {
-                $directoryDetailsData = $directoryDetailsData->where('dt.popular', '1');
+                $directoryDetailsData->where( 'dt.popular', '1' );
             }
-            $sortField = $filtersUrls[0] == 'latestcompany' ? 'dt.created_at' : ($filtersUrls[0] == 'relevant-listings' ? 'plans.price' : 'distance');
+            $sortField = $filtersUrls[0] == 'latestcompany' ? 'dt.created_at' : (
+                    $filtersUrls[0] == 'relevant-listings' ? 'plans.price' : 'distance'
+                );
             $sortOrder = $filtersUrls[0] == 'relevant-listings' ? 'desc' : 'asc';
+
         } else {
             $sortField = 'search_count';
             $sortOrder = 'desc';
         }
-        $directoryDetailsData = $directoryDetailsData->where('dt.status', 'Active')
-                                                     ->groupBy('dt.id')
-                                                     ->orderBy($sortField, $sortOrder)
-                                                     //dd($directoryDetailsData->toSql());
-                                                    ->paginate(50);
 
-        $directoryDetails = $directoryDetailsData;
+        // 14. Fetch directory results -----------------------------------------------
+
+        $directoryDetailsData->where('dt.status', 'Active')->groupBy('dt.id')->orderBy($sortField, $sortOrder);
+        $directoryDetails = $directoryDetailsData->paginate(50);
+        // Preserve existing pagination query parameters
         $directoryDetails->appends($request->query());
 
+        // 15. Distance settings --------------------------------------------------
         $distancesetting = Distancesetting::where('status','Active')->orderBy('id', 'asc')->get();
-        $wislistdirectoryId = array();
-        if (auth()->guard('web')->check() != 0) {
-            $user = isset(auth()->guard('web')->user()->id) ? auth()->guard('web')->user()->id : 0;
-            $wishlists = DB::table('wislist_directory')->select("*")->where("user_id", $user)->orderby('id', 'desc')->get()->toArray();
-            $wislistdirectoryId=array();
-            foreach($wishlists as $wishid){
-                $wislistdirectoryId[]=$wishid->directory_id;
-            }
-            return view('client.listings', compact('categoryUrls','subcategoryUrls','tagsUrls','language_id','directoryDetails','distancesetting','wislistdirectoryId','allParentcategory','latitude_session','longitude_session'));
-        } else {
-            return view('client.listings', compact('categoryUrls','subcategoryUrls','tagsUrls','language_id','directoryDetails','distancesetting','wislistdirectoryId','allParentcategory','latitude_session','longitude_session'));
+
+        // 16. Wishlist --------------------------------------------------
+        $wislistdirectoryId = [];
+        if (auth()->guard('web')->check()) {
+            $userId = auth()->guard('web')->id();
+            $wislistdirectoryId = DB::table('wislist_directory')
+                ->where('user_id', $userId)
+                ->orderBy('id', 'desc')
+                ->pluck('directory_id')
+                ->toArray();
         }
+
+        // 17. Return existing view--------------------------------------------------
+        return view('client.listings', compact(
+            'categoryUrls',
+            'subcategoryUrls',
+            'tagsUrls',
+            'language_id',
+            'directoryDetails',
+            'distancesetting',
+            'wislistdirectoryId',
+            'allParentcategory',
+            'latitude_session',
+            'longitude_session'
+        ));
     }
+
+
+    // public function index(Request $request)
+    // {
+
+    //     set_time_limit(300);
+    //     Helper::countwebsite();
+    //     $language_id = Helper::getselectedLanguage(); // get selected language Id
+    //     $allParentcategory = Helper::getAllParentCategory();
+
+    //     if (isset($_SERVER['QUERY_STRING'])) {
+    //         $query  = explode('&', $_SERVER['QUERY_STRING']);
+    //     } else {
+    //         $query = [];
+    //     }
+    //     $params = $this->params;
+    //     $configData = array();
+    //     if (!empty($query[0])) {
+    //         foreach ($query as $param) {
+    //             list($name, $value) = explode('=', $param);
+    //             $params[urldecode($name)][] = urldecode($value);
+    //         }
+    //     }
+
+    //     $configData = array_filter([
+    //         'categoryUrls' => $params['cat'] ?? null,
+    //         'amenityUrls' => $params['amenity'] ?? null,
+    //         'trademarkUrls' => $params['trademark'] ?? null,
+    //         'tagsUrls' => $params['tags'] ?? null,
+    //         'searchstringUrls' => $params['search_string'] ?? null,
+    //         'filtersUrls' => $params['filters'] ?? null,
+    //         'timeSelectedUrls' => $params['timeSelected'] ?? null,
+    //         'subcategoryUrls' => $params['subcat'] ?? null,
+    //     ]);
+
+    //     $filterData = $configData;
+
+    //     $categoryUrls = [];
+    //     $subcategoryUrls = [];
+    //     $amenityUrls = [];
+    //     $filtersUrls = [];
+    //     $trademarkUrls = [];
+    //     $tagsUrls = [];
+    //     $timeSelectedUrls = [];
+    //     if (array_key_exists('categoryUrls', $filterData)) {
+    //         if (!empty($filterData['categoryUrls'])) {
+    //             $categoryUrls =  array_unique($filterData['categoryUrls']);
+    //         }
+    //     }
+    //     if (array_key_exists('amenityUrls', $filterData)) {
+    //         if (!empty($filterData['amenityUrls'])) {
+    //             $amenityUrls =  array_unique($filterData['amenityUrls']);
+    //         }
+    //     }
+    //     if (array_key_exists('trademarkUrls', $filterData)) {
+    //         if (!empty($filterData['trademarkUrls'])) {
+    //             $trademarkUrls =  array_unique($filterData['trademarkUrls']);
+    //         }
+    //     }
+    //     if (array_key_exists('tagsUrls', $filterData)) {
+    //         if (!empty($filterData['tagsUrls'])) {
+    //             $tagsUrls =  array_unique($filterData['tagsUrls']);
+    //         }
+    //     }
+    //     if (array_key_exists('searchstringUrls', $filterData)) {
+    //         if (!empty($filterData['searchstringUrls'])) {
+    //             $searchstringUrls =  array_unique($filterData['searchstringUrls']);
+    //         }
+    //     }
+    //     if (array_key_exists('filtersUrls', $filterData)) {
+    //         if (!empty($filterData['filtersUrls'])) {
+    //             $filtersUrls =  array_unique($filterData['filtersUrls']);
+    //         }
+    //     }
+    //     if (array_key_exists('subcategoryUrls', $filterData)) {
+    //         if (!empty($filterData['subcategoryUrls'])) {
+    //             $subcategoryUrls =  array_unique($filterData['subcategoryUrls']);
+    //         }
+    //     }
+    //     if (array_key_exists('timeSelectedUrls', $filterData)) {
+    //         if (!empty($filterData['timeSelectedUrls'])) {
+    //             $timeSelectedUrls =  array_unique($filterData['timeSelectedUrls']);
+    //         }
+    //     }
+
+    //     $manualCitySelected = session('location_selection_source') === 'manual';
+    //     $city_name = $request->filled('city_name')
+    //         ? $request->input('city_name')
+    //         : ($manualCitySelected ? (session('url_city_name') ?: session('filter_city')) : null);
+
+
+    //     $url_city_name = $manualCitySelected ? session('url_city_name') : null;
+    //     if (
+    //         $url_city_name
+    //         && strtolower($url_city_name) !== 'globally'
+    //         && is_numeric(session('url_latitude'))
+    //         && is_numeric(session('url_longitude'))
+    //     ) {
+    //         $latitude1  = session()->get('url_latitude');
+    //         $longitude1 = session()->get('url_longitude');
+    //     }else if (!empty($city_name) && ($city_name != 'globally')) {
+
+    //         $getLatLog_city_url = $this->get_lat_long($city_name);
+    //         if($getLatLog_city_url){
+    //             $latitude1       =       $getLatLog_city_url[0];
+    //             $longitude1      =       $getLatLog_city_url[1];
+    //         }else{
+    //             $latitude1       =       session('latitude_city');
+    //             $longitude1      =       session('logitude_city');
+    //         }
+    //         $request->session()->put('filter_city', $city_name);
+
+    //     }else{
+
+    //         if (is_numeric(session('latitude')) && is_numeric(session('logitude'))) {
+    //             $latitude1  = session('latitude');
+    //             $longitude1 = session('logitude');
+    //         } elseif ($manualCitySelected && session()->has('latitude_city')) {
+    //             $latitude1  = session('latitude_city');
+    //             $longitude1 = session('logitude_city');
+    //         } else {
+    //             $user_ip = request()->ip();
+    //             $latitude1  = '57.107118';
+    //             $longitude1 = '12.252091';
+    //             if ($user_ip && $user_ip != '127.0.0.1' && $user_ip != '::1') {
+    //                 $geoData = Helper::userCurrentLocationDetailsOnIpAddress($user_ip);
+    //                 if (!empty($geoData)
+    //                     && isset($geoData['lat'])
+    //                     && isset($geoData['lon'])
+    //                     && $geoData['lat'] != ''
+    //                     && $geoData['lon'] != ''
+    //                 ) {
+    //                     $latitude1  = $geoData['lat'];
+    //                     $longitude1 = $geoData['lon'];
+    //                 }
+    //             }
+    //         }
+    //     }
+
+    //     $latitude        =       "'$latitude1'";
+    //     $longitude       =       "'$longitude1'";
+
+    //     $substringToRemove = "'";
+    //     $latitude_session = $this->removeSubstring($latitude, $substringToRemove);
+    //     $longitude_session= $this->removeSubstring($longitude, $substringToRemove);
+
+    //     $distance_default = Distancesetting::where('status','Active')->where('default_distance','yes')->orderBy('id', 'asc')->first();
+    //     $directoryDetailsData = DB::table('directory as dt')
+    //         ->select(
+    //             'dt.*',
+    //             'directory_location.latitude',
+    //             'directory_location.longitude',
+    //             'directory_location.city_name',
+    //             'directory_location.address',
+    //             'dt_cat.category_id AS dir_cat_id',
+    //             'dt_sub_cat.sub_category_id AS dir_sub_cat_id',
+    //             'directory_media_trademarks_image.trademark_id',
+    //             Helper::haversineDistanceExpression($latitude1, $longitude1),
+    //         );
+
+    //         $directoryDetailsData = $directoryDetailsData->leftjoin('directory_media_trademarks_image', 'dt.id', '=', 'directory_media_trademarks_image.directory_id');
+    //         $directoryDetailsData = $directoryDetailsData->leftjoin('directory_location', 'dt.id', '=', 'directory_location.directory_id');
+    //         $directoryDetailsData = $directoryDetailsData->leftjoin('directory_category as dt_cat', 'dt.id', '=', 'dt_cat.directory_id');
+    //         $directoryDetailsData = $directoryDetailsData->leftjoin('directory_sub_category as dt_sub_cat', 'dt.id', '=', 'dt_sub_cat.directory_id');
+
+    //     if (!empty($timeSelectedUrls)) {
+    //         $directoryDetailsData = $directoryDetailsData->addSelect('ds.day','ds.is_closed','ds.open_time','ds.close_time');
+    //         $directoryDetailsData = $directoryDetailsData->leftjoin('directory_schedule as ds', 'dt.id', '=', 'ds.directory_id');
+    //         $current_day = date('l', strtotime(date("y-m-d")));
+    //         $directoryDetailsData = $directoryDetailsData->Where('ds.day', strtolower($current_day));
+    //     }
+
+    //     if (!empty($filtersUrls) && $filtersUrls[0] == 'relevant-listings') {
+    //         $directoryDetailsData = $directoryDetailsData->rightjoin('plan_subscriptions as plan_s', 'dt.id', '=', 'plan_s.subscriber_id');
+    //         $directoryDetailsData = $directoryDetailsData->rightjoin('plans', 'plan_s.plan_id', '=', 'plans.id');
+    //         $directoryDetailsData = $directoryDetailsData->rightjoin('viewed_listings_counters', 'plan_s.subscriber_id', '=', 'viewed_listings_counters.directory_id');
+    //     }
+    //     if (!empty($amenityUrls)) {
+    //         $directoryDetailsData = $directoryDetailsData->leftjoin('directory_amenities as dt_ame', 'dt.id', '=', 'dt_ame.directory_id');
+    //     }
+    //     if (!empty($trademarkUrls)) {
+    //         $directoryDetailsData = $directoryDetailsData->leftjoin('directory_media_trademarks_image as dt_trad', 'dt.id', '=', 'dt_trad.directory_id');
+    //     }
+    //     if (!empty($tagsUrls) || !empty($filterData['searchstringUrls']) && array_filter($filterData['searchstringUrls'], 'strlen') !== []) {
+
+    //         $directoryDetailsData = $directoryDetailsData->addSelect('directory_tags.tags_id');
+    //         $directoryDetailsData = $directoryDetailsData->leftjoin('directory_tags', 'dt.id', '=', 'directory_tags.directory_id');
+
+    //     }
+
+
+    //     $directoryDetailsData = $directoryDetailsData->where(function ($query) use ($filterData, $categoryUrls,$subcategoryUrls,$tagsUrls,$language_id, $amenityUrls, $filtersUrls, $timeSelectedUrls, $trademarkUrls) {
+
+    //             if (!empty($filterData['searchstringUrls']) && array_filter($filterData['searchstringUrls'], 'strlen') !== []) {
+    //                 $searchTerm = $filterData['searchstringUrls'][0];
+    //                     $query->where('dt.title', 'like', '%' . $searchTerm . '%');
+    //                     $query->orWhereRaw("
+    //                         TRIM(
+    //                             REGEXP_REPLACE(
+    //                                 REGEXP_REPLACE(lc_directory_location.address, '[0-9]+', ''),
+    //                                 '\\\\s+,', ','
+    //                             )
+    //                         ) LIKE ?
+    //                     ", ['%' . trim($searchTerm) . '%']);
+
+    //                     $query->orWhereExists(function ($q) use ($searchTerm) {
+    //                         $q->select(DB::raw(1))
+    //                         ->from('advertisement_questions as aq')
+    //                         ->join('advertisement as ad', 'aq.advertisement_id', '=', 'ad.id')
+    //                         ->whereColumn('aq.company_id', 'dt.id')
+    //                         ->where('ad.heading', 'LIKE', "%{$searchTerm}%");
+    //                     });
+
+    //                     // Fetch tag translations
+    //                     $tagIds = DB::table('tag_translations')
+    //                         ->where('language_id', $language_id)
+    //                         ->where('title', 'like', '%' . $searchTerm . '%')
+    //                         ->pluck('tag_id');
+    //                     if ($tagIds->isNotEmpty()) {
+    //                         $query->orWhereIn('directory_tags.tags_id', $tagIds);
+    //                     }
+
+    //                     // Fetch trademark
+    //                     $trademarkIds = DB::table('trademarks')
+    //                         ->where('name', 'like', '%' . $searchTerm . '%')
+    //                         ->pluck('id');
+    //                     if ($trademarkIds->isNotEmpty()) {
+    //                         $query->orWhereIn('directory_media_trademarks_image.trademark_id', $trademarkIds);
+    //                     }
+    //             }
+
+    //             if (!empty($categoryUrls) && empty($subcategoryUrls) && empty($tagsUrls) ) {
+    //                 //dd($categoryUrls);
+    //                 if (!empty($categoryUrls) && $categoryUrls[0] != 'all') {
+    //                     $query->WhereIn('dt_cat.category_id', $categoryUrls);
+    //                     //$query->WhereIn('dt_sub_cat.sub_category_id', $categoryUrls);
+    //                 }
+    //             }else if (!empty($categoryUrls) && !empty($subcategoryUrls) && empty($tagsUrls) ) {
+    //                 if (!empty($categoryUrls) && $categoryUrls[0] != 'all') {
+    //                     $query->WhereIn('dt_cat.category_id', $categoryUrls);
+    //                 }
+    //                 if (!empty($subcategoryUrls) && $subcategoryUrls[0] != 'all') {
+    //                     $query->WhereIn('dt_sub_cat.sub_category_id', $subcategoryUrls);
+    //                 }
+    //             }else if (!empty($categoryUrls) && !empty($subcategoryUrls) && !empty($tagsUrls) ) {
+    //                 if (!empty($categoryUrls) && $categoryUrls[0] != 'all') {
+    //                     $query->WhereIn('dt_cat.category_id', $categoryUrls);
+    //                 }
+    //                 if (!empty($subcategoryUrls) && $subcategoryUrls[0] != 'all') {
+    //                     $query->WhereIn('dt_sub_cat.sub_category_id', $subcategoryUrls);
+    //                 }
+    //                 if (!empty($tagsUrls)) {
+    //                     $query->WhereIn('directory_tags.tags_id', $tagsUrls);
+    //                 }
+    //             }else if (empty($categoryUrls) && !empty($subcategoryUrls) && !empty($tagsUrls) ) {
+
+    //                 if (!empty($subcategoryUrls) && $subcategoryUrls[0] != 'all') {
+    //                     $query->WhereIn('dt_sub_cat.sub_category_id', $subcategoryUrls);
+    //                 }
+    //                 $query->WhereIn('directory_tags.tags_id', $tagsUrls);
+
+    //             }else if (!empty($categoryUrls) && empty($subcategoryUrls) && !empty($tagsUrls) ) {
+
+    //                 if (!empty($categoryUrls) && $categoryUrls[0] != 'all') {
+    //                     $query->WhereIn('dt_cat.category_id', $categoryUrls);
+    //                 }
+    //                 $query->WhereIn('directory_tags.tags_id', $tagsUrls);
+
+    //             }else if (empty($categoryUrls) && !empty($subcategoryUrls) && empty($tagsUrls) ) {
+    //                 if (!empty($subcategoryUrls) && $subcategoryUrls[0] != 'all') {
+    //                     $query->WhereIn('dt_sub_cat.sub_category_id', $subcategoryUrls);
+    //                 }
+    //             }else if (empty($categoryUrls) && empty($subcategoryUrls) && !empty($tagsUrls) ) {
+    //                 $query->WhereIn('directory_tags.tags_id', $tagsUrls);
+    //             }
+
+    //             if (!empty($amenityUrls)) {
+    //                 foreach ($amenityUrls as $ameval) {
+    //                     $query->orwhereRaw('FIND_IN_SET("' . $ameval . '",lc_dt_ame.amenities_id)');
+    //                 }
+    //             }
+    //             if (!empty($trademarkUrls)) {
+    //                 $query->orWhereIn('lc_dt_trad.trademark_id', $trademarkUrls);
+    //             }
+    //             if (!empty($timeSelectedUrls)) {
+
+    //                 $user_ip = request()->ip(); //getenv('REMOTE_ADDR');
+    //                 $geoData = Helper::userCurrentLocationDetailsOnIpAddress($user_ip);
+    //                 if($user_ip=='127.0.0.1' || $user_ip=='::1' || $user_ip=='localhost' ){
+    //                     $timezone = 'Asia/Kolkata';
+    //                 }else{
+    //                     //$timezone = $geoData["geoplugin_timezone"];
+    //                     $timezone = isset($geoData['timezone']) && !empty($geoData['timezone'])
+    //                     ? $geoData['timezone']
+    //                     : 'Europe/Stockholm'; // fallback timezone
+    //                 }
+    //                 date_default_timezone_set($timezone);
+
+    //                 $info = getdate();
+    //                 $date = $info['mday'];
+    //                 $month = $info['mon'];
+    //                 $year = $info['year'];
+    //                 $hour = $info['hours'];
+    //                 $min = $info['minutes'];
+    //                 $sec = $info['seconds'];
+    //                 $time_curr = $hour.':'.$min;
+    //                 if($timeSelectedUrls[0]=="open_companies"){
+    //                     $query->Where('ds.open_time','<=', $time_curr)->where('ds.close_time', '>=', $time_curr);
+    //                 }
+    //                 if($timeSelectedUrls[0]=="closed_companies"){
+    //                     $query->where('ds.close_time', '<=', $time_curr);
+    //                 }
+    //             }
+
+    //     });
+
+
+    //     if (!empty($city_name) && ($city_name != 'globally')) {
+    //         $directoryDetailsData = $directoryDetailsData->where('directory_location.city_name',  'like', '%' . $city_name . '%');
+    //     }
+    //     $distance = session('distance') ?? $distance_default->to_distance ?? '';
+    //     if ($distance) {
+    //         $directoryDetailsData->having('distance', '<', $distance);
+    //     }
+    //     if (!empty($filtersUrls)) {
+    //         if ($filtersUrls[0] == 'mostpopular') {
+    //             $directoryDetailsData = $directoryDetailsData->where('dt.popular', '1');
+    //         }
+    //         $sortField = $filtersUrls[0] == 'latestcompany' ? 'dt.created_at' : ($filtersUrls[0] == 'relevant-listings' ? 'plans.price' : 'distance');
+    //         $sortOrder = $filtersUrls[0] == 'relevant-listings' ? 'desc' : 'asc';
+    //     } else {
+    //         $sortField = 'search_count';
+    //         $sortOrder = 'desc';
+    //     }
+    //     $directoryDetailsData = $directoryDetailsData->where('dt.status', 'Active')
+    //                                                  ->groupBy('dt.id')
+    //                                                  ->orderBy($sortField, $sortOrder)
+    //                                                  //dd($directoryDetailsData->toSql());
+    //                                                 ->paginate(50);
+
+    //     $directoryDetails = $directoryDetailsData;
+    //     $directoryDetails->appends($request->query());
+
+    //     $distancesetting = Distancesetting::where('status','Active')->orderBy('id', 'asc')->get();
+    //     $wislistdirectoryId = array();
+    //     if (auth()->guard('web')->check() != 0) {
+    //         $user = isset(auth()->guard('web')->user()->id) ? auth()->guard('web')->user()->id : 0;
+    //         $wishlists = DB::table('wislist_directory')->select("*")->where("user_id", $user)->orderby('id', 'desc')->get()->toArray();
+    //         $wislistdirectoryId=array();
+    //         foreach($wishlists as $wishid){
+    //             $wislistdirectoryId[]=$wishid->directory_id;
+    //         }
+    //         return view('client.listings', compact('categoryUrls','subcategoryUrls','tagsUrls','language_id','directoryDetails','distancesetting','wislistdirectoryId','allParentcategory','latitude_session','longitude_session'));
+    //     } else {
+    //         return view('client.listings', compact('categoryUrls','subcategoryUrls','tagsUrls','language_id','directoryDetails','distancesetting','wislistdirectoryId','allParentcategory','latitude_session','longitude_session'));
+    //     }
+    // }
 
 
     public function getMessages(Request $request)

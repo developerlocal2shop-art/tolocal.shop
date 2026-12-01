@@ -4098,7 +4098,7 @@
     function getSubCategory(cat_id) {
 
         var count_category = $("#par-category").val().length;
-        var count_category_permision = {{ $getCategoryValue }};
+        var count_category_permision = @json($getCategoryValue ?? 0);
         if(count_category_permision < count_category){
             toastr.error('Please upgrade member account. you can not add category greater than ' + count_category_permision);
             $("#par-category").val(null).trigger('change');
@@ -4397,7 +4397,7 @@
     function changeSimpletags(sel) {
 
         var count_tags = $("#par-tags").val().length;
-        var count_tags_permision = {{ $getTagsValue }};
+        var count_tags_permision = @json($getTagsValue ?? 0);
         if(count_tags_permision < count_tags){
             toastr.error('Please upgrade member account. you can not add tags greater than ' + count_tags_permision);
             $("#par-tags").val(null).trigger('change');
@@ -4409,7 +4409,7 @@
     function getSelectedOptions(sel) {
 
         var count_subcategory = $("#subcategory").val().length;
-        var count_subcategory_permision = {{ $getsubCategoryValue }};
+        var count_subcategory_permision = @json($getsubCategoryValue ?? 0);
         if(count_subcategory_permision < count_subcategory){
             toastr.error('Please upgrade member account. you can not add sub category greater than ' + count_subcategory_permision);
             $("#subcategory").val(null).trigger('change');
@@ -4698,7 +4698,7 @@
                 e.preventDefault();
                 return false;
            }
-            var directory_id =  {{isset($mediaData[0]->directory_id)? $mediaData[0]->directory_id : ""}};
+            var directory_id = @json($mediaData[0]->directory_id ?? null);
             galleryimageurl = '/company/gallery-image-delete-all';
             $.ajax({
                 url: baseUrl + galleryimageurl

@@ -436,7 +436,7 @@
                 @if ($vendorApplication)
                     <div class="affiliate-request-card">
                         <div class="badge">Vendor Registration</div>
-                        <h4>Your application: {{ ucfirst($vendorApplication->status) }}</h4>
+                        {{-- <h4>Your application: {{ ucfirst($vendorApplication->status) }}</h4> --}}
                         @if ($vendorApplication->status === 'Inactive')
                             <p>
                                 Your application for <strong>{{ $vendorApplication->company_name }}</strong> is being reviewed.
@@ -444,9 +444,9 @@
                             </p>
                         @elseif ($vendorApplication->status === 'Active')
                             <p>Your vendor application is approved. You can now use your existing account to manage your business.</p>
-                            <a href="{{ route('company.report.dashboard') }}" class="affiliate-request-btn">
+                            {{-- <a href="{{ route('company.report.dashboard') }}" class="affiliate-request-btn">
                                 Open Vendor Dashboard
-                            </a>
+                            </a> --}}
                         @else
                             <p>Your application for <strong>{{ $vendorApplication->company_name }}</strong> was rejected. You may submit a new application.</p>
                         @endif
@@ -458,15 +458,13 @@
                         <div class="badge">Vendor Access: Inactive</div>
                         <h4>Manage your business</h4>
                         <p>Your existing account has vendor access but still currently not activated.</p>
-                        {{-- <a href="{{ route('company.report.dashboard') }}" class="affiliate-request-btn">
-                            Open Vendor Dashboard
-                        </a> --}}
+
                     </div>
                 @elseif ((int) Auth::user()->role_id === 1 && $vendorApplication && $vendorApplication->status === 'Active')
                     <div class="affiliate-request-card">
-                        <div class="badge">Vendor Access: Active</div>
+                        <div class="badge">Vendor Access: Activated</div>
                         <h4>Manage your business</h4>
-                        <p>Your existing account has vendor access.</p>
+                        <p>Your account has vendor access.</p>
                         <a href="{{ route('company.report.dashboard') }}" class="affiliate-request-btn">
                             Open Vendor Dashboard
                         </a>
