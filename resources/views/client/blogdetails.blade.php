@@ -411,4 +411,11 @@
     </script>
 </main>
 
+<style type="text/css">
+   .sub_header_in.sticky_header {
+        margin-top: 40px;
+        padding-bottom: 10px;
+    }
+</style>
+
 @endsection

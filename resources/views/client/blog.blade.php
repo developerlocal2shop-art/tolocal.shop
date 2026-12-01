@@ -178,6 +178,10 @@
             top: 3px !important;
             left: 18px !important;
         }
+        .sub_header_in.sticky_header {
+            margin-top: 40px;
+            padding-bottom: 10px;
+        }
 	</style>
 </main>
 

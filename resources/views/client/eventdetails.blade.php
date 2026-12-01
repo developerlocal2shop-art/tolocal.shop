@@ -17,7 +17,10 @@
     max-width: 100%;
     height: 640px!important;
 }
-
+.sub_header_in.sticky_header {
+    margin-top: 40px;
+    padding-bottom: 10px;
+}
  @media screen and (max-width:767px){
     .singlepost figure img {
         max-width: 100%;

@@ -1247,7 +1247,7 @@
 
                 @if(!empty($data['mainDirectoryDetails']->directoryLanguage[0]->description) && $data['mainDirectoryDetails']->directoryLanguage[0]->description !== 'null')
                     <div class="weoffer_comman listing-print-banner print_desktop">
-                        <div class="listing-print-banner__copy" style="color: {{ preg_match('/^#[0-9a-fA-F]{6}$/', $data['mainDirectoryDetails']->description_text_color ?? '') ? $data['mainDirectoryDetails']->description_text_color : 'inherit' }};">
+                        <div class="listing-print-banner__copy" style="color: {{ preg_match('/^#[0-9a-fA-F]{6}$/', $data['mainDirectoryDetails']->description_text_color ?? '') ? $data['mainDirectoryDetails']->description_text_color : '#fff' }};">
                             {{ $data['mainDirectoryDetails']->directoryLanguage[0]->description }}
                         </div>
                         @if(\Illuminate\Support\Str::length($data['mainDirectoryDetails']->directoryLanguage[0]->description ?? '') > 180)

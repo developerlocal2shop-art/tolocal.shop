@@ -21,6 +21,10 @@
 		article.blog figure {
 			border-bottom: 1px solid #ccc;
 		}
+        .sub_header_in.sticky_header {
+            margin-top: 40px;
+            padding-bottom: 10px;
+        }
 	</style>
 	<div class="sub_header_in sticky_header">
 		<?php
@@ -34,7 +38,7 @@
 	</div>
     <main>
 	<div class="container margin_60_35">
-		
+
 		<div class="widget search_blog">
 			<!-- <label>Search {{__("message.title_search")}}, {{__("message.description_title")}}</label> -->
 			<form action="{{ route('event.indexsearch') }}" method="get" class="" id="searchEvent_data" enctype="multipart/form-data">
@@ -45,7 +49,7 @@
 					</div>
 					<div class="col-md-2">
 						<input type="text" name="todate" autocomplete="off" value="{{ $eventsearchToDate }}" id="todate"  class="form-control placeholder-lang-css" placeholder="To Date">
-					</div>  	
+					</div>
 					<div class="col-md-2">
 						<select class="wide2 cat form-control" name="cat" onChange="getSubCategory(this.value)">
 							<option value="all">All Category</option>
@@ -56,8 +60,8 @@
 					</div>
 					<?php if($searchCatId>0){ ?>
 						<div class="col-md-2">
-						<?php 
-						$subcategory = Helper::getchildCategory($searchCatId); 
+						<?php
+						$subcategory = Helper::getchildCategory($searchCatId);
 						//echo "<pre>"; print_r($subcategory); echo "</pre>";
 						?>
 							<select name="subcat" id="subcategory" class="form-control">
@@ -67,7 +71,7 @@
 								<option value="{{ $subrow->id }}" {{ $subrow->id == $searchsubCatId ? 'selected' : '' }}>{{ $subrow->name }}</option>
 								<?php }} ?>
 							</select>
-						
+
 						</div>
 					<?php }else{ ?>
 						<div class="col-md-2">
@@ -102,12 +106,12 @@
 							@endforeach
 						</select>
 					</div>
-					
+
 				</div>
 			</form>
 		</div>
-		
-			
+
+
 		<div class="row">
 			<div class="col-lg-9">
 				<div class="col-lg-5">
@@ -136,7 +140,7 @@
 								</a><br>
 								<?php echo date('d M Y', strtotime($row->start_date));?> : <?php echo $row->start_time;?>
 								- <?php echo date('d M Y', strtotime($row->end_date));?> : <?php echo $row->end_time;?>
-								
+
 								@php
 									$today = date('Y-m-d H:i:s');
 								@endphp
@@ -145,8 +149,8 @@
 									<b style="color:darkgreen">Active</b>
 								@else
 									<b style="color:rgb(236, 17, 17)">Expired</b>
-								@endif 
-								
+								@endif
+
 							    </small>
 								<h2><a href="{{ url('event/details/'.$row->slug) }}"><?php echo strip_tags($row->et_title); ?></a></h2>
 								<p><?php echo  str_replace('&nbsp;', ' ',substr(strip_tags($row->description),0,200));?>
@@ -180,7 +184,7 @@
 				<!-- /pagination -->
 			</div>
 			<aside class="col-lg-3">
-				
+
 				<!-- /widget -->
 				<div class="widget">
 					<div class="widget-title">
