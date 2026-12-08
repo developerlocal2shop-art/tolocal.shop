@@ -42,6 +42,12 @@ return [
             'visibility' => 'public',
         ],
 
+        'chatbot' => [
+            'driver' => 'local',
+            'root' => storage_path('app/chatbot'),
+            'throw' => true,
+        ],
+
         //my custom directory in storage folder
         'images' => [
             'driver' => 'local',

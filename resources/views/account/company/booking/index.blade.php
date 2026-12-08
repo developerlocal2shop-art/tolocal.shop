@@ -206,27 +206,32 @@
                                             @endif
                                         </td>
                                         <td>
-                                            <?php
-                                            if($bookingdatarow->booking_date){
-                                                $bookingdateandtime = explode(" ", $bookingdatarow->booking_date);?>
-                                                <table>
-                                                    <tr>
-                                                        <td style="border-top: 0px">{{ $bookingdateandtime[0]??'' }}</td>
-                                                        <td style="border-top: 0px">{{ $bookingdateandtime[1]??'' }}</td>
-                                                    </tr>
-                                                </table>
-                                            <?php }else{  
+                                            @php
+                                                $bookingDateTime = null;
+                                                $dateFormat = 'Y-m-d H:i:s';
 
-                                                if($bookingdatarow->created_date){
-                                                $creatingDateandTime = explode(" ", $bookingdatarow->created_date);
-                                                ?>
+                                                foreach ([$bookingdatarow->booking_date, $bookingdatarow->created_date] as $dateValue) {
+                                                    if (!is_string($dateValue) || !\Illuminate\Support\Carbon::hasFormat($dateValue, $dateFormat)) {
+                                                        continue;
+                                                    }
+
+                                                    $parsedDateTime = \Illuminate\Support\Carbon::createFromFormat($dateFormat, $dateValue);
+                                                    if ($parsedDateTime && $parsedDateTime->format($dateFormat) === $dateValue) {
+                                                        $bookingDateTime = $parsedDateTime;
+                                                        break;
+                                                    }
+                                                }
+                                            @endphp
+                                            @if ($bookingDateTime)
                                                 <table>
                                                     <tr>
-                                                        <td style="border-top: 0px">{{ $creatingDateandTime[0]??'' }}</td>
-                                                        <td style="border-top: 0px">{{ $creatingDateandTime[1]??'' }}</td>
+                                                        <td style="border-top: 0px">{{ $bookingDateTime->format('d M Y') }}</td>
+                                                        <td style="border-top: 0px">{{ $bookingDateTime->format('h:i A') }}</td>
                                                     </tr>
                                                 </table>
-                                            <?php } } ?>
+                                            @else
+                                                <span class="text-muted">N/A</span>
+                                            @endif
                                         </td>
                                         
                                         <td>

@@ -11,8 +11,8 @@ class Diectory extends Model
     protected $table = 'directory';
     protected $fillable = [
         'title',
-        'description', 
-        'feature_type', 
+        'description',
+        'feature_type',
         'google_analytics_id',
         'claim',
         'created_by'
@@ -49,5 +49,21 @@ class Diectory extends Model
     public function directoryLanguage(){
         return $this->hasMany(DiectoryTranslation::class,'directory_id','id');
     }
+
+    public function chatbotDocuments()
+    {
+        return $this->hasMany(ChatbotDocument::class,'company_id');
+    }
+
+    public function chatbotSetting()
+    {
+        return $this->hasOne(ChatbotCompanySetting::class, 'company_id');
+    }
+
+    public function chatbotConversations()
+    {
+        return $this->hasMany(ChatbotConversation::class,'company_id');
+    }
+
 
 }

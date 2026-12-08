@@ -13,6 +13,8 @@ use App\Mail\BookingMail;
 use App\Models\Attribute;
 use App\Models\client\Wishlist;
 use App\Models\Diectory;
+use App\Models\ChatbotCompanySetting;
+use App\Models\ChatbotDocument;
 use App\Models\DirectoryContact;
 use App\Models\DirectoryServices;
 use App\Models\Product;
@@ -53,6 +55,7 @@ use App\Models\ReviewImages;
 use App\Models\VendorCompetitionList;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
 use Intervention\Image\ImageManagerStatic as Image;
 
 class Listing extends Controller
@@ -1558,6 +1561,15 @@ class Listing extends Controller
 
     public function details($text = "")
     {
+
+        // $apiKey = config('services.openai.key');
+        // $response = Http::withToken($apiKey)
+        //     ->post('https://api.openai.com/v1/responses', [
+        //         'model' => 'gpt-4.1-mini',
+        //         'input' => 'Hello, OpenAI!',
+        //     ]);
+        // dd($response->json());
+
         Helper::countwebsite();
         $id = DB::table('directory')->select('id','slug','deleted')->where('slug', $text)->first();
         if (!$id) {
@@ -1649,6 +1661,15 @@ class Listing extends Controller
             ->with(['directoryLanguage' => function ($q) use ($language_id) {
                 $q->where('language_id', '=', $language_id);
             }])->select('*')->where('id', $id)->first();
+        $chatbotSetting = ChatbotCompanySetting::where(
+            'company_id',
+            $id
+        )->value('chatbot_enabled');
+        $chatbotEnabled = $chatbotSetting === null || (bool) $chatbotSetting;
+        $hasChatbotDocuments = ChatbotDocument::where(
+            'company_id',
+            $id
+        )->exists();
 
         $data['address']                    = DB::table('directory_location')->where('directory_id', $id)->first();
         $data['bannerImage']                = DB::table('directory_media_listing_image')->select('*')->where('directory_id', $id)->get()->toArray();
@@ -1852,9 +1873,9 @@ class Listing extends Controller
                     $user = isset(auth()->guard('web')->user()->id) ? auth()->guard('web')->user()->id : 0;
                     $wishlists = Wishlist::select("*")->where("user_id", $user)->orderby('id', 'desc')->get()->toArray();
                     $wishlists_dir = DB::table('wislist_directory')->select("*")->where("user_id", $user)->orderby('id', 'desc')->get()->toArray();
-                    return view('client.listingdetails', ['data' => $data, 'most_viewed_listings' => $most_viewed_listings, 'metadata' => $metadata, 'wishlists' => $wishlists, 'wishlists_dir' => $wishlists_dir, 'userData' => $userdetails]);
+                    return view('client.listingdetails', ['data' => $data, 'most_viewed_listings' => $most_viewed_listings, 'metadata' => $metadata, 'wishlists' => $wishlists, 'wishlists_dir' => $wishlists_dir, 'userData' => $userdetails, 'chatbotEnabled' => $chatbotEnabled, 'hasChatbotDocuments' => $hasChatbotDocuments]);
                 } else {
-                    return view('client.listingdetails', ['data' => $data, 'most_viewed_listings' => $most_viewed_listings, 'metadata' => $metadata, 'wishlists' => $wishlists, 'wishlists_dir' => $wishlists_dir, 'userData' => $userdetails]);
+                    return view('client.listingdetails', ['data' => $data, 'most_viewed_listings' => $most_viewed_listings, 'metadata' => $metadata, 'wishlists' => $wishlists, 'wishlists_dir' => $wishlists_dir, 'userData' => $userdetails, 'chatbotEnabled' => $chatbotEnabled, 'hasChatbotDocuments' => $hasChatbotDocuments]);
                 }
 
             // } catch (Exception $e) {

@@ -2235,7 +2235,7 @@
                         </div>
                     </div>
 
-                    <details class="listing-claim-card" aria-labelledby="listing-claim-title" @if($data['mainDirectoryDetails']->claim_contact == 'yes') open @endif>
+                    <details class="listing-claim-card" aria-labelledby="listing-claim-title" @if($data['mainDirectoryDetails']->claim_contact == 'yes')  @else open @endif>
                         <summary class="listing-claim-card__heading">
                             <span class="listing-claim-card__icon" aria-hidden="true"><i class="fa fa-check-circle"></i></span>
                             <span class="listing-claim-card__title" id="listing-claim-title">
@@ -2376,7 +2376,7 @@
 
                     .booking_list_btn {
                         position: fixed;
-                        right: -6px;
+                        left: -6px;
                         bottom: 130px;
                         z-index: 2147482999;
                         width: auto;
@@ -4110,5 +4110,10 @@
     }
 </style>
 
+    @if($chatbotEnabled && $hasChatbotDocuments)
+        @include('components.client.company_chatbot', [
+            'companyId' => $data['mainDirectoryDetails']->id,
+        ])
+    @endif
 </main>
 @endsection

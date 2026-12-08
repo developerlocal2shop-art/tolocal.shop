@@ -303,7 +303,7 @@
 	a#tags-toggle-btn {
 		color: #2f4a7c;
 	}
-	.sub_header_in h1 {line-height: 35px; }
+	.sub_header_in h1 {line-height: 37px; }
 
 	#listing_hierarchical p a {
 		color: #da3429;

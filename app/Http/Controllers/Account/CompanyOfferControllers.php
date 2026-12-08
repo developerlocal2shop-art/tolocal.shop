@@ -465,7 +465,7 @@ class CompanyOfferControllers extends Controller
 
         $data['productsdata'] = Product::where('deleted', '0')->where("directory_id", Auth::user()->directory_id)->get(["name", "id"])->toArray();
 
-        $data['pro_subcat']       = Productcategory::where('parent_id',$data['offerEditDetails']->search_parent_category)->where('status','Active')->orderBy('name', 'ASC')->get()->toArray();
+        $data['pro_subcat']   = Productcategory::where('parent_id',$data['offerEditDetails']->search_parent_category)->where('status','Active')->orderBy('name', 'ASC')->get()->toArray();
 
         $data['tags']         = ProductTags::whereIn('child_cat_id',  explode(",",$data['offerEditDetails']->search_child_category))->where('status','Active')->orderBy('tags', 'ASC')->get()->toArray();
         //dd($data['tags']);
@@ -700,16 +700,15 @@ class CompanyOfferControllers extends Controller
 
                 foreach ($languages as $lang) {
 
-                    $languageTranslation_id = $request->input('langtranlation_' . $lang->code);
                     $offer_title = $request->input('offer_title_' . $lang->code);
                     $seo_title = $request->input('meta_title_' . $lang->code);
                     $seo_meta_description = $request->input('meta_description_' . $lang->code);
 
-                    if ($request->input('langtranlation_id') == 0) {
-                        $udircttrans =  new SeoTranslation();
-                    } else {
-                        $udircttrans =  SeoTranslation::find($languageTranslation_id);
-                    }
+                    $udircttrans = SeoTranslation::firstOrNew([
+                        'module_id' => $offer_id,
+                        'language_id' => $lang->id,
+                        'module_name' => 'Offer',
+                    ]);
                     $udircttrans->module_id  = $offer_id;
                     $udircttrans->language_id  = $lang->id;
                     $udircttrans->meta_title        =  isset($seo_title) ? $seo_title : "";
@@ -740,9 +739,10 @@ class CompanyOfferControllers extends Controller
                         $description_code = $request->input('offer_description_' . $lang->code);
                         $offer_meta_title = $request->input('meta_title_' . $lang->code);
                         $offer_meta_description = $request->input('meta_description_' . $lang->code);
-                        $eventTranslation_id = $request->input('langtranlation_' . $lang->code);
-
-                        $offershortinsert =  OfferTranslation::find($eventTranslation_id);
+                        $offershortinsert = OfferTranslation::firstOrNew([
+                            'offer_id' => $offer_id,
+                            'language_id' => $lang->id,
+                        ]);
                         $offershortinsert->title              = isset($title_name) ? $title_name : "";
                         $offershortinsert->description        = isset($description_code) ? $description_code : "";
                         $offershortinsert->offer_id           = $offer_id;

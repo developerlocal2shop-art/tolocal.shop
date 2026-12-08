@@ -41,6 +41,11 @@
                         </a>
                     </li>
                 @endif
+                <li class="{{ (request()->is('company/documents') || request()->is('company/documents')) ? 'activemenu' : '' }}">
+                    <a class="notranslate dropdown-item py-2" href="{{ route('company.documents') }}">
+                        <i class="fas fa-handshake me-2 text-primary"></i> Company Documents(Chatbot)
+                    </a>
+                </li>
                 <li><hr class="dropdown-divider"></li>
                 @if (Helper::getFeatureUses('offline-reports') == true)
                     @if ($user->hasModule('offline-reports') == true || auth()->user()->parent_id == 0)

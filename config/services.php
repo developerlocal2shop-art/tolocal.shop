@@ -22,7 +22,16 @@ return [
     'mandrill' => [
         'secret' => env('MAIL_PASSWORD'),
     ],
-
+    'openai' => [
+        'api_key' => env('OPENAI_API_KEY'),
+        'embedding_model' => env(
+            'OPENAI_EMBEDDING_MODEL', 'text-embedding-3-small'
+        ),
+        'embedding_dimensions' => (int) env(
+            'OPENAI_EMBEDDING_DIMENSIONS', 512
+        ),
+        'chat_model' => env('OPENAI_CHAT_MODEL', 'gpt-4o-mini'),
+    ],
     'postmark' => [
         'token' => env('POSTMARK_TOKEN'),
     ],

@@ -853,9 +853,6 @@ if (isset($data['tags'])) {
                             "<img src=\"" + event.target.result + "\" width=\"100px\" height=\"100px\" />" +
                             "<br/><span class=\"closebtn\"><i class=\"fas fa-trash\" style=\"color:#ff0505; \" aria-hidden=\"true\"></i></span>" +
                             "</div>").appendTo(imgPreviewPlaceholder);
-                        $(".closebtn").click(function() {
-                            $(this).parent(".thumbnail").remove();
-                        });
 
                     }
                     reader.readAsDataURL(input.files[i]);
@@ -864,7 +861,9 @@ if (isset($data['tags'])) {
         };
 
         $('#offergal-image').on('change', function() {
-            //document.getElementById("preview-gallery-img").style.display = "none";
+            if (this.files && this.files.length > 0) {
+                $('#preview-gallery-img').hide();
+            }
             multiImgPreview(this, 'div.galleryimgPreview');
         });
 
@@ -879,6 +878,14 @@ if (isset($data['tags'])) {
     $(document).on('click', ".closebtn", function() {
         var val = $(this).closest(".thumbnail");
         var imageid = $(this).closest(".thumbnail").find('img').attr('data-id');
+        if (!imageid) {
+            val.remove();
+            if ($('#galleryimgPreview .thumbnail').length === 0) {
+                $('#preview-gallery-img').show();
+            }
+            return;
+        }
+
         var imagevalue = '/company/product/delete-offergallery-img';
         $.ajax({
             url: baseUrl + imagevalue
@@ -892,6 +899,9 @@ if (isset($data['tags'])) {
                 // console.log('imageid',result);
                 if (result == true) {
                     val.remove();
+                    if ($('#galleryimgPreview .thumbnail').length === 0) {
+                        $('#preview-gallery-img').show();
+                    }
                 }
 
             }

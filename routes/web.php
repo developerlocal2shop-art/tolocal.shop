@@ -40,6 +40,8 @@ use App\Http\Controllers\Account\HolidayTemplate\PublicHolidayTemplateController
 use App\Http\Controllers\Account\HolidayTemplate\NormalHolidayTemplateControllers;
 use App\Http\Controllers\Account\HolidayTemplate\ExceptionHolidayTemplateControllers;
 use App\Http\Controllers\Account\AffiliateController;
+use App\Http\Controllers\Account\ChatbotDocumentController;
+use App\Http\Controllers\Client\CompanyChatbotController;
 use App\Http\Controllers\Client\AboutController;
 use Spatie\GoogleCalendar\Events;
 use App\Http\Controllers\Client\LikeCounterControllers;
@@ -134,6 +136,8 @@ Route::get('/load-tree-structure-shop', [Listing::class, 'loadTreeStructureShop'
 
 Route::get('listings/details/{slug}/manifest.webmanifest', [Listing::class, 'vendorManifest'])->name('listing.details.manifest');
 Route::get('listings/details/{id}', [Listing::class, 'details'])->name('listing.details');
+Route::post('chatbot/{companyId}', [CompanyChatbotController::class, 'ask'])
+    ->whereNumber('companyId')->middleware('throttle:10,1')->name('company.chatbot.ask');
 
 Route::post('listings/details/booking', [Listing::class, 'appointmentBooking'])->name('appointment.booking');
 Route::post('listings/customerclub/reg', [Listing::class, 'CustomerClubReg'])->name('customerclub.reg');
@@ -608,6 +612,30 @@ Route::group(['middleware' => ['isuserlogin']], function () {
         Route::get('/company/accept/{id}/{uid}/{tid}', [CompanyBookingControllers::class, 'accept'])->name('accept');
         Route::get('/company/notifications', [CompanyBookingControllers::class, 'notifications'])->name('notifications');
         Route::get('/changeVisibilityDateTimeStatus', [CompanyBookingControllers::class, 'changeVisibilityDateTimeStatus']);
+
+        Route::get('/company/documents', [
+            ChatbotDocumentController::class,'index'
+        ])->name('company.documents');
+
+        Route::get('/company/documents/{id}/preview', [
+            ChatbotDocumentController::class,'preview'
+        ])->name('company.documents.preview');
+
+        Route::post('/company/documents', [
+            ChatbotDocumentController::class,'store'
+        ])->name('company.documents.store');
+
+        Route::post('/company/documents/settings', [
+            ChatbotDocumentController::class,'updateSettings'
+        ])->name('company.documents.settings');
+
+        Route::put('/company/documents/{id}', [
+            ChatbotDocumentController::class,'update'
+        ])->name('company.documents.update');
+
+        Route::delete('/company/documents/{id}', [
+            ChatbotDocumentController::class,'destroy'
+        ])->name('company.documents.destroy');
 
         Route::get('/get-replied-data', [CompanyBookingControllers::class, 'getRepliedData']);
 

@@ -11,7 +11,9 @@
         font-size: 17px;
         font-family: sans-serif;
     }
-
+    .sub_header_in.sticky_header {
+        padding: 41px 0px 10px 20px;
+    }
     #helpiconText {
         position: absolute;
         top: 0;
@@ -104,7 +106,7 @@
                 </div>
                 	<form id="send_contact_message" action="{{ route('company.submitNewticket') }}" method="POST" name="contactform" >
                     {{ csrf_field() }}
-                    
+
                     <div class="row">
                         <div class="col-md-12">
                             <div class="form-group">

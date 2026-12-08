@@ -383,7 +383,7 @@ $(document).ready(function() {
     $('.booking-date-input').datetimepicker({
         // format:'yy-m-d h:m:s',
         minDate: 0,
-        format: 'Y-m-d H:m:s',
+        format: 'Y-m-d H:i:s',
         onShow: function(currentTime, input) {
             var contactMenu = input.closest('.contact_us_header');
             if (contactMenu.length) {
