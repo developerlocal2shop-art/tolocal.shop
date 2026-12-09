@@ -38,8 +38,8 @@
                 </svg>
             </button>
         </header>
-        <div class="company-chatbot-messages" role="log" aria-live="polite">
-            <p class="company-chatbot-message company-chatbot-assistant">
+        <div class="company-chatbot-messages notranslate" role="log" aria-live="polite">
+            <p class="company-chatbot-message company-chatbot-assistant notranslate">
                 Hi! I can help with questions about this company. What would you like to know?
             </p>
         </div>
@@ -83,14 +83,15 @@
 
         function addMessage(text, role, sources) {
             var message = document.createElement('p');
-            message.className = 'company-chatbot-message company-chatbot-' + role;
+            message.className = 'company-chatbot-message company-chatbot-' + role + ' notranslate';
             message.textContent = text;
             messages.appendChild(message);
 
             if (sources && sources.length) {
                 var sourceMessage = document.createElement('p');
-                sourceMessage.className = 'company-chatbot-sources';
-                sourceMessage.textContent = 'Sources: ' + sources.join(', ');
+                sourceMessage.className = 'company-chatbot-sources notranslate';
+                sourceMessage.textContent = `Sources: ${@json($data['mainDirectoryDetails']->title ?? 'This company')}`;
+                // sourceMessage.textContent = 'Sources: ' + sources.join(', ');
                 messages.appendChild(sourceMessage);
             }
 
@@ -124,7 +125,7 @@
             input.value = '';
             submit.disabled = true;
             var typing = document.createElement('p');
-            typing.className = 'company-chatbot-message company-chatbot-assistant company-chatbot-typing';
+            typing.className = 'company-chatbot-message company-chatbot-assistant company-chatbot-typing notranslate';
             typing.textContent = 'Please wait...';
             messages.appendChild(typing);
             messages.scrollTop = messages.scrollHeight;

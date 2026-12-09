@@ -981,19 +981,82 @@ const startRecordingButton = document.getElementById('start-recording');
 		return (typeof window.orientation !== "undefined") || (navigator.userAgent.indexOf('IEMobile') !== -1);
 	}
 
+	var isManualCitySelected = @json(session('location_selection_source') === 'manual');
+	var listingMapInitialized = false;
+	var listingLocationRequestStarted = false;
+	var latestBrowserLocation = null;
+	var myLocationPosition = null;
+	var myLocationMarker = null;
+	var companyPositions = [];
+	var currentLocationPolylines = [];
+
+	function createMarkerIcon(backgroundColor) {
+		return {
+			path: google.maps.SymbolPath.CIRCLE,
+			fillColor: backgroundColor,
+			fillOpacity: 1,
+			strokeWeight: 0,
+			scale: 10
+		};
+	}
+
+	function fitListingMapToBounds(bounds) {
+		google.maps.event.addListenerOnce(window.map, 'bounds_changed', function () {
+			if (window.map.getZoom() > 15) {
+				window.map.setZoom(15);
+			}
+		});
+		window.map.fitBounds(bounds);
+	}
+
+	function updateMapCurrentLocation(latitude, longitude) {
+		if (!window.map || isManualCitySelected) {
+			return;
+		}
+
+		var currentPosition = new google.maps.LatLng(latitude, longitude);
+		if (myLocationMarker) {
+			myLocationMarker.setPosition(currentPosition);
+		} else {
+			myLocationMarker = new google.maps.Marker({
+				position: currentPosition,
+				map: window.map,
+				icon: createMarkerIcon('#FF0000')
+			});
+		}
+		myLocationPosition = currentPosition;
+
+		$.each(currentLocationPolylines, function (i, polyline) {
+			polyline.setPath([myLocationPosition, companyPositions[i]]);
+		});
+
+		var currentBounds = new google.maps.LatLngBounds();
+		currentBounds.extend(currentPosition);
+		$.each(companyPositions, function (i, companyPosition) {
+			currentBounds.extend(companyPosition);
+		});
+		fitListingMapToBounds(currentBounds);
+	}
 
 	function showPosition() {
-
-		if (navigator.geolocation) {
+		if (navigator.geolocation && !listingLocationRequestStarted) {
+			listingLocationRequestStarted = true;
 
 			navigator.geolocation.getCurrentPosition(
                 function (position) {
                     var positionInfo1 = position.coords.latitude;
                     var positionInfo2 = position.coords.longitude;
+					latestBrowserLocation = {
+						latitude: positionInfo1,
+						longitude: positionInfo2
+					};
                     document.getElementById("lati").value = positionInfo1;
                     document.getElementById("long").value = positionInfo2;
                     setCookie('latitude', positionInfo1, 7);
                     setCookie('longitude', positionInfo2, 7);
+
+					updateMapCurrentLocation(positionInfo1, positionInfo2);
+
                     $.ajax({
                         url: "{{ route('set.location.session') }}",
                         type: 'POST',
@@ -1024,22 +1087,28 @@ const startRecordingButton = document.getElementById('start-recording');
                 { enableHighAccuracy: true } // Enable high accuracy
             );
 
-        } else {
+		} else if (!navigator.geolocation) {
 
             console.log("Sorry, your browser does not support HTML5 geolocation.");
         }
 
+		if (listingMapInitialized || typeof google === 'undefined' || !google.maps) {
+			return;
+		}
 
 		var locations = [
 			<?php
 
-			if(count($directoryDetails)!=0){
+			$mapListings = $directoryDetails;
+			if(count($mapListings)!=0){
 
 			$mi = 1;
 			$latitude = [];
 			$longitude = [];
-			foreach($directoryDetails as $key => $row){
-				$directoryAddress = Helper::getDirectoryLocationID($row->id);
+			foreach($mapListings as $key => $row){
+				$directoryAddress = isset($row->latitude, $row->longitude)
+					? $row
+					: Helper::getDirectoryLocationID($row->id);
 					$latitude = isset($directoryAddress->latitude)?$directoryAddress->latitude:"";
 					$longitude = isset($directoryAddress->longitude)?$directoryAddress->longitude:"";
 					$address = isset($directoryAddress->address)?$directoryAddress->address:"";
@@ -1087,11 +1156,10 @@ const startRecordingButton = document.getElementById('start-recording');
 		window.map = new google.maps.Map(document.getElementById('map'), {
 			mapTypeId: google.maps.MapTypeId.ROADMAP
 		});
+		listingMapInitialized = true;
 
 		var infowindow = new google.maps.InfoWindow();
 		var bounds     = new google.maps.LatLngBounds();
-		var myLocationPosition = null;
-		var companyPositions = [];
 
 		//for (i = 0; i < locations.length; i++) {
 		$.each(locations, function(i, value) {
@@ -1106,15 +1174,7 @@ const startRecordingButton = document.getElementById('start-recording');
 					var newIcon = createMarkerIcon(backgroundColor);
 					// Set the new icon for the marker
 					marker.setIcon(newIcon);
-					function createMarkerIcon(backgroundColor) {
-						return {
-							path: google.maps.SymbolPath.CIRCLE,
-							fillColor: backgroundColor,
-							fillOpacity: 1,
-							strokeWeight: 0,
-							scale: 10 // Adjust the scale as needed
-						};
-					}
+					myLocationMarker = marker;
 					myLocationPosition = marker.getPosition();
 				} else {
 					companyPositions.push(marker.getPosition());
@@ -1141,7 +1201,7 @@ const startRecordingButton = document.getElementById('start-recording');
 
 		if (myLocationPosition) {
 			$.each(companyPositions, function(i, companyPosition) {
-				new google.maps.Polyline({
+				currentLocationPolylines.push(new google.maps.Polyline({
 					path: [myLocationPosition, companyPosition],
 					geodesic: true,
 					strokeColor: '#1a73e8',
@@ -1149,13 +1209,20 @@ const startRecordingButton = document.getElementById('start-recording');
 					strokeWeight: 3,
 					clickable: false,
 					map: map
-				});
+				}));
 			});
 		}
 
-		map.fitBounds(bounds);
+		if (latestBrowserLocation && !isManualCitySelected) {
+			updateMapCurrentLocation(
+				latestBrowserLocation.latitude,
+				latestBrowserLocation.longitude
+			);
+		} else {
+			fitListingMapToBounds(bounds);
+		}
 	}
-	window.onload = showPosition;
+	window.addEventListener('load', showPosition);
 
 
 
