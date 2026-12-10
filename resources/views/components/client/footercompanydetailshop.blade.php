@@ -405,6 +405,15 @@ $(document).ready(function() {
         form.find('.invalid-feedback').remove();
 
         var responseMessage = form.find('.respondata');
+        var captchaError = form.find('[data-booking-recaptcha-error]');
+        if (form.attr('id') === 'bookingform-header') {
+            if (!form.find('[name="g-recaptcha-response"]').val()) {
+                captchaError.text('Please complete the reCAPTCHA verification.').prop('hidden', false);
+            } else {
+                captchaError.empty().prop('hidden', true);
+            }
+        }
+
         var url = form.attr('action');
         var method = form.attr('method');
         var loader = `<span class="spinner-grow spinner-grow-sm" role="status" aria-hidden="true"></span><span class="">${requestTxt}...</span>`;
@@ -432,6 +441,10 @@ $(document).ready(function() {
 
                 if (response.status == false) {
                     $.each(response.errors, function(index, value) {
+                        if (index === 'g-recaptcha-response' && form.attr('id') === 'bookingform-header') {
+                            captchaError.text(value[0]).prop('hidden', false);
+                        }
+
                         form.find('.required').each(function() {
                             var fieldName = $(this).attr('name');
                             if (fieldName == index && value != "") {
@@ -470,6 +483,10 @@ $(document).ready(function() {
         });
 
     });
+
+    window.headerBookingRecaptchaCompleted = function() {
+        $('#bookingform-header [data-booking-recaptcha-error]').empty().prop('hidden', true);
+    };
 
     $(document).on('click', '.cc_submitbtn', function(e) {
         e.preventDefault();

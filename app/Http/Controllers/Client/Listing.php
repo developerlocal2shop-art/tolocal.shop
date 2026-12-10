@@ -56,6 +56,7 @@ use App\Models\VendorCompetitionList;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Intervention\Image\ImageManagerStatic as Image;
 
 class Listing extends Controller
@@ -1898,45 +1899,89 @@ class Listing extends Controller
 
     public function appointmentBooking(Request $request)
     {
-
-        $userIP = $this->getIp();
-        $new_arr = @unserialize(file_get_contents('http://ip-api.com/php/'.$userIP));
-        if($userIP=='127.0.0.1' || $userIP=='localhost' || $userIP=='::1' ){
-            $countryCode = 'IN';
-        }else{
-            $countryCode       =   $new_arr['countryCode'];
-        }
-        $countryNameCode = Country::where('code', $countryCode)->first();
-
-        $countryCode = session()->get('countrycode');
-        $countryCodeData = session()->get('countrynamecode');
-        if($countryCodeData){
-           $countryCode = $countryCodeData->phonecode;
-        }else{
-           $countryCode = $countryNameCode->phonecode;
-        }
-
-
         unset($request['_token']);
-        // $validator = \Validator::make($request->all(), [
-        //     'name'          => 'required',
-        //     'email'         => 'required',
-        //     'booking_phone' => 'required'
-        // ]);
-        $validator = \Validator::make($request->all(), [
+        $requiresRecaptcha = $request->routeIs('appointment.booking.header');
+        $rules = [
             'name' => 'required|string|max:100',
             'email' => 'required|email:rfc,dns|max:255',
             'booking_phone' => [
                 'required',
                 'regex:/^(\+91[\-\s]?)?[6-9]\d{9}$|^(\+46[\-\s]?)?7\d{8}$/'
             ]
-        ], [
+        ];
+        if ($requiresRecaptcha) {
+            $rules['g-recaptcha-response'] = ['required', 'string'];
+        }
+
+        $validator = \Validator::make($request->all(), $rules, [
             'email.email' => 'Please enter a valid email address.',
-            'booking_phone.regex' =>'Please enter a valid mobile number.'
+            'booking_phone.regex' => 'Please enter a valid mobile number.',
+            'g-recaptcha-response.required' => 'Please complete the reCAPTCHA verification.'
         ]);
         if ($validator->fails()) {
-            return response()->json(['status' => false, 'errors' => $validator->messages()]);
+            $response = ['status' => false, 'errors' => $validator->messages()];
+            if ($validator->errors()->has('g-recaptcha-response')) {
+                $response['message'] = $validator->errors()->first('g-recaptcha-response');
+            }
+            return response()->json($response);
         } else {
+            if ($requiresRecaptcha) {
+                $siteKey = config('services.recaptcha.site_key');
+                $secretKey = config('services.recaptcha.secret_key');
+                if (empty($siteKey) || empty($secretKey)) {
+                    return response()->json([
+                        'status' => false,
+                        'errors' => ['g-recaptcha-response' => ['reCAPTCHA verification is currently unavailable. Please try again later.']],
+                        'message' => 'reCAPTCHA verification is currently unavailable. Please try again later.'
+                    ]);
+                }
+
+                try {
+                    $captchaResponse = Http::asForm()
+                        ->connectTimeout(5)
+                        ->timeout(15)
+                        ->retry(2, 250)
+                        ->post('https://www.google.com/recaptcha/api/siteverify', [
+                            'secret' => $secretKey,
+                            'response' => $request->input('g-recaptcha-response'),
+                            'remoteip' => $request->ip(),
+                        ]);
+                } catch (\Illuminate\Http\Client\ConnectionException $exception) {
+                    Log::warning('Header booking reCAPTCHA verification request failed.', [
+                        'exception' => $exception->getMessage(),
+                    ]);
+                    return response()->json([
+                        'status' => false,
+                        'errors' => ['g-recaptcha-response' => ['Unable to verify reCAPTCHA right now. Please try again.']],
+                        'message' => 'Unable to verify reCAPTCHA right now. Please try again.'
+                    ]);
+                }
+
+                if (!$captchaResponse->successful() || !$captchaResponse->json('success')) {
+                    return response()->json([
+                        'status' => false,
+                        'errors' => ['g-recaptcha-response' => ['Please complete the reCAPTCHA verification.']],
+                        'message' => 'Please complete the reCAPTCHA verification.'
+                    ]);
+                }
+            }
+
+            $userIP = $this->getIp();
+            $new_arr = @unserialize(file_get_contents('http://ip-api.com/php/'.$userIP));
+            if($userIP=='127.0.0.1' || $userIP=='localhost' || $userIP=='::1' ){
+                $countryCode = 'IN';
+            }else{
+                $countryCode       =   $new_arr['countryCode'];
+            }
+            $countryNameCode = Country::where('code', $countryCode)->first();
+
+            $countryCode = session()->get('countrycode');
+            $countryCodeData = session()->get('countrynamecode');
+            if($countryCodeData){
+                $countryCode = $countryCodeData->phonecode;
+            }else{
+                $countryCode = $countryNameCode->phonecode;
+            }
 
             //try {
 

@@ -347,7 +347,7 @@ class Helper {
 
     public static function getFeatureUsesCompanyDetail($slug){
         $subscriptionsUses = PlanSubscription::where('subscriber_id',auth()->user()->directory_id ?? 0)->with('subscriptionsUses')->first();
-        if($subscriptionsUses){
+        if($subscriptionsUses && !$subscriptionsUses->isExpired()){
              $PlanFeatures = PlanFeatures::where('plan_id',$subscriptionsUses->plan_id)->where('slug',$slug)->first();
             if($PlanFeatures){
                 return true;
@@ -362,7 +362,7 @@ class Helper {
     public static function getFeatureUses($slug){
         $subscriptionsUses = PlanSubscription::where('subscriber_id',auth()->user()->directory_id ?? 0)->with('subscriptionsUses')->first();
         //dd($subscriptionsUses);
-        if($subscriptionsUses){
+        if($subscriptionsUses && !$subscriptionsUses->isExpired()){
             foreach($subscriptionsUses->subscriptionsUses as $val){
                 $name = explode(' ',$val->name);
                 if (in_array($slug, $name))
@@ -375,7 +375,7 @@ class Helper {
 
     public static function getFeatureUsesValue($slug){
         $subscriptionsUses = PlanSubscription::where('subscriber_id',auth()->user()->directory_id??0)->with('subscriptionsUses')->first();
-        if($subscriptionsUses){
+        if($subscriptionsUses && !$subscriptionsUses->isExpired()){
             foreach($subscriptionsUses->subscriptionsUses as $val){
                 $name = explode(' ',$val->name);
                 if (in_array($slug, $name))
@@ -383,6 +383,8 @@ class Helper {
                     return $val->used;
                 }
             }
+        } elseif ($subscriptionsUses) {
+            return 0;
         }
     }
 

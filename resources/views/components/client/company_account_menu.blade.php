@@ -28,6 +28,7 @@
                 <i class="bi bi-menu-button-wide-fill me-2"></i>
                  {!! __('message.vendor_menu_status') !!}
             </button>
+
             <ul class="dropdown-menu shadow-lg rounded" aria-labelledby="dropdownStatus">
                 @if ($user->hasModule('reports') == true)
                     <li class="{{ (request()->is('company/reports/dashboard')) ? 'activemenu' : '' }}">
@@ -35,17 +36,22 @@
                             <i class="fas fa-file me-2 text-primary"></i> {!! __('message.vendor_menu_reports') !!}
                         </a>
                     </li>
+                @endif
+
+                @if (Helper::getFeatureUses('affiliate-program') == true)
                     <li class="{{ (request()->is('company/affiliate/dashboard') || request()->is('company/affiliate/settings')) ? 'activemenu' : '' }}">
                         <a class="notranslate dropdown-item py-2" href="{{ route('vendor.affiliate.dashboard') }}">
                             <i class="fas fa-handshake me-2 text-primary"></i> Affiliate Dashboard
                         </a>
                     </li>
                 @endif
-                <li class="{{ (request()->is('company/documents') || request()->is('company/documents')) ? 'activemenu' : '' }}">
-                    <a class="notranslate dropdown-item py-2" href="{{ route('company.documents') }}">
-                        <i class="fas fa-handshake me-2 text-primary"></i> Company Documents(Chatbot)
-                    </a>
-                </li>
+                @if (Helper::getFeatureUses('company-chatbot') == true)
+                    <li class="{{ (request()->is('company/documents') || request()->is('company/documents')) ? 'activemenu' : '' }}">
+                        <a class="notranslate dropdown-item py-2" href="{{ route('company.documents') }}">
+                            <i class="fas fa-handshake me-2 text-primary"></i> Company Documents(Chatbot)
+                        </a>
+                    </li>
+                @endif
                 <li><hr class="dropdown-divider"></li>
                 @if (Helper::getFeatureUses('offline-reports') == true)
                     @if ($user->hasModule('offline-reports') == true || auth()->user()->parent_id == 0)

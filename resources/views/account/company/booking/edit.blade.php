@@ -104,8 +104,14 @@
         top: 76%;
         z-index: 99;
     }
+    @media (max-width: 991px) {
+        .booking-edit-sticky-header.newClass {
+            position: fixed !important;
+            top: 46px !important;
+        }
+    }
 </style>
-<div class="sub_header_in sticky_header filter_sub_blue_header">
+<div class="sub_header_in sticky_header booking-edit-sticky-header">
     <div class="container">
         <h1>Company Booking Edit</h1>
         <x-client.company_account_menu />
@@ -167,7 +173,7 @@ if (isset($data['bookingDetails'])) {
                                             <input class="form-control" type="hidden" name="booking_phone" value="{{ $bookingDetails->phone }}" readonly>
                                             {{ $bookingDetails->phone }}
                                         </div>
-                                        
+
                                     </div>
                                 </div>
                             </div>
@@ -194,7 +200,7 @@ if (isset($data['bookingDetails'])) {
                                         <span class="text-danger">@error('child'){{$message}} @enderror</span>
                                     </div>
                                 </div>
-                                
+
                             </div>
 
                             <div class="row">
@@ -237,7 +243,7 @@ if (isset($data['bookingDetails'])) {
                                 </div>
                             </div>
 
-                            
+
 
                             <div class="form-group mb-4">
                                 <div class="col-sm-12">

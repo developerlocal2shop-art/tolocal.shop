@@ -24,6 +24,7 @@ class PackageController extends Controller
 {
     public function index(Request $request)
     {
+        $plans = Plans::orderBy('id', 'desc')->paginate(20);
         if ($request->input('search')) {
             $query = $request->all();
             $searchQuery = $request->input('searchtext');
@@ -34,7 +35,7 @@ class PackageController extends Controller
             $searchtext = isset($searchQuery) ? $request->input('searchtext') : "";
             return view('admin.package.index', ['plans' => $plans, 'eventssearch' => $searchtext, 'query' => $query]);
         } else {
-            $plans = Plans::orderBy('id', 'desc')->paginate(20);
+
             $searchtext = isset($searchQuery) ? $request->input('searchtext') : "";
             return view('admin.package.index', ['plans' => $plans, 'eventssearch' => $searchtext]);
         }
@@ -279,6 +280,8 @@ class PackageController extends Controller
         $effectiveDate = date('Y-m-d h:i:s', strtotime("+" . $plan->invoice_period . " " . $plan->invoice_interval . " ", $currentDate));
         $bookingsOfSubscriber = PlanSubscription::where('subscriber_id', $vendor ?? '0')->first();
         $hold_paypal_subscription_id = $bookingsOfSubscriber->paypal_subscription_id??'';
+
+        //dd($bookingsOfSubscriber);
 
         PlanSubscription::where('subscriber_id', $vendor)->delete();
         $planid                                 = $package;

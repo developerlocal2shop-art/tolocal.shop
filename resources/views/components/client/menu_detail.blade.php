@@ -224,7 +224,7 @@
                                 @if($headerBookingDisabled)
                                     <div class="overlay-content">Not Activated</div>
                                 @endif
-                                <form id="bookingform-header" class="contact-us-form" action="{{ route('appointment.booking') }}" method="post">
+                                <form id="bookingform-header" class="contact-us-form" action="{{ route('appointment.booking.header') }}" method="post">
                                     {{ csrf_field() }}
 
                                     <input type="hidden" name="user_id" value="{{ data_get($headerBookingDirectory, 'user.id', 0) }}">
@@ -281,10 +281,18 @@
                                     <div class="form-group">
                                         <textarea rows="2" class="form-control" placeholder="{{ __('message.message_label_text') }}" name="message"></textarea>
                                     </div>
+                                    <div class="form-group">
+                                        @if(!empty(config('services.recaptcha.site_key')))
+                                            <div class="g-recaptcha" data-sitekey="{{ config('services.recaptcha.site_key') }}" data-callback="headerBookingRecaptchaCompleted"></div>
+                                        @else
+                                            <span class="text-danger" role="alert">reCAPTCHA is currently unavailable. Please try again later.</span>
+                                        @endif
+                                        <span class="text-danger" data-booking-recaptcha-error role="alert" aria-live="assertive" hidden></span>
+                                    </div>
                                     <button type="submit" class="add_top_30 btn_1 full-width purchase submitbtn" {{ $headerBookingDisabled ? 'disabled' : '' }}>
                                         {{ __('message.submit_button') }}
                                     </button>
-                                    <span class="respondata" role="status" aria-live="polite"></span>
+                                    {{-- <span class="respondata" role="status" aria-live="polite"></span> --}}
                                 </form>
                                 <div class="text-center"><small>{{__("message.contact_us_form_text")}}</small></div>
                             </li>
@@ -399,6 +407,9 @@
             });
         })();
     </script>
+    @if(!empty(config('services.recaptcha.site_key')))
+        <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+    @endif
 
     <div class="listing-local-promo">
         <p class="listing-local-promo__text">

@@ -49,15 +49,14 @@
                                 $i = 0; 
                                 if($mysubscription){
                                     $mysubscriptionslug = $mysubscription->slug??'';
+                                    $subscriptionExpired = $mysubscription->isExpired();
                                 }else{
                                     $mysubscriptionslug = '';
+                                    $subscriptionExpired = false;
                                 }
                                 ?>
                                 @foreach($plans as $row)                             
                                 @php
-                                $subscription_createdDate = \Carbon\Carbon::create($mysubscription->created_at??"")->addMonths($row->invoice_period);
-                                $subscription_Date = $subscription_createdDate->format('Y-m-d H:i:s');
-                                $currentDate = date("Y-m-d H:i:s");
                                 if($paymentTrasaction){
                                     $paymenttransaction_type = $paymentTrasaction->type;
                                 }else{
@@ -75,7 +74,7 @@
                                             @if($paymenttransaction_type == 'auto_payment' && strtolower($paymentTrasaction->package_name) == $row->slug )
                                                 {{ $row->currency }}{{ $row->signup_fee }}
                                             @else 
-                                                @if(($currentDate > $subscription_Date) && ($row->slug == $mysubscriptionslug) && ($row->signup_fee !== '0.00'))
+                                                @if($subscriptionExpired && ($row->slug == $mysubscriptionslug) && ($row->signup_fee !== '0.00'))
                                                     @php
                                                         $pprice = $row->signup_fee * $row->invoice_period;
                                                     @endphp
@@ -104,12 +103,12 @@
                                             </div>
                                         @else
 
-                                            @if($row->signup_fee !== '0.00' && $currentDate < $subscription_Date )
+                                            @if($row->signup_fee !== '0.00' && (($row->slug != $mysubscriptionslug) || !$subscriptionExpired))
                                             <div class="introduction">
                                                 <p>Introduction offer for {{ $row->invoice_period }} months, </p>
                                                 <p>THEREAFTER {{ $row->currency }} {{ $row->signup_fee }}/m, {{ $row->signup_fee*$row->invoice_period }} {{ $row->currency }}/{{ $row->invoice_period }} months</p>
                                             </div>
-                                            @elseif( ($row->signup_fee !== '0.00') && ($row->slug == $mysubscriptionslug ))
+                                            @elseif( ($row->signup_fee !== '0.00') && ($row->slug == $mysubscriptionslug) && $subscriptionExpired)
                                                 <div class="introduction">
                                                     <p> Plan has been expired. Please renew it. </p>
                                                 </div>

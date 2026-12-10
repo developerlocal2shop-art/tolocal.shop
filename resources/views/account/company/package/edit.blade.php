@@ -388,6 +388,7 @@ if (isset($data['plansDetails'])) {
             <?php
             $mysubscriptionslug = $data['planSubscription'] ? $data['planSubscription']->slug : '';
             $mysubscription = $data['planSubscription'];
+            $subscriptionExpired = $mysubscription ? $mysubscription->isExpired() : false;
 
             if($mysubscription){
                 $mysubscription_type = $mysubscription->type;
@@ -554,15 +555,13 @@ if (isset($data['plansDetails'])) {
                                             <div class="col-md-6">
                                                 <label class="p-0"> Expiry Date - </label>
                                                 @php
-                                                if( ($planData->signup_fee !== '0.00') && ($planData->slug == $mysubscriptionslug )){
-                                                    $datettt = strtotime($subscription_Date);
+                                                if ($mysubscription && $planData->slug == $mysubscriptionslug && $mysubscription->ends_at) {
+                                                    $effectiveDate = \Illuminate\Support\Carbon::parse($mysubscription->ends_at)->format('d, F Y');
                                                 }else{
-                                                    $datettt = strtotime('+3 months', time());
+                                                    $effectiveDate = \Illuminate\Support\Carbon::now()
+                                                        ->add($planData->invoice_interval, $planData->invoice_period)
+                                                        ->format('d, F Y');
                                                 }
-                                                    $effectiveDate = date(
-                                                        'd, F Y',
-                                                        strtotime("+".$planData->invoice_period, $datettt)
-                                                    );
                                                     echo $effectiveDate;
                                                 @endphp
                                                 <br>
@@ -570,16 +569,11 @@ if (isset($data['plansDetails'])) {
 
                                         </div>
 
-                                        @if($planData->signup_fee !== '0.00' && $current_Date < $subscription_Date )
-                                            <div class="introduction">
-                                            <p>Introduction offer for {{ $planData->invoice_period }} months, </p>
-                                            <p>THEREAFTER {{ $planData->currency }} {{ $planData->signup_fee }}/m, {{ $planData->currency }} {{ $planData->signup_fee*$planData->invoice_period }} /{{ $planData->invoice_period }} months + 25% Tax</p>
-                                            </div>
-                                        @elseif( ($planData->signup_fee !== '0.00') && ($planData->slug == $mysubscriptionslug ) && ($current_Date > $subscription_Date))
+                                        @if(($planData->signup_fee !== '0.00') && ($planData->slug == $mysubscriptionslug) && $subscriptionExpired)
                                             <div class="introduction">
                                             <p> Plan has been expired. Please renew it</p>
                                             </div>
-                                        @elseif( ($planData->signup_fee !== '0.00' ) && ($planData->slug != $mysubscriptionslug ))
+                                        @elseif(($planData->signup_fee !== '0.00') && (($planData->slug != $mysubscriptionslug) || $current_Date < $subscription_Date))
                                             <div class="introduction">
                                             <p>Introduction offer for {{ $planData->invoice_period }} months, </p>
                                             <p>THEREAFTER {{ $planData->currency }} {{ $planData->signup_fee }}/m, {{ $planData->currency }} {{ $planData->signup_fee*$planData->invoice_period }} / {{ $planData->invoice_period }} months + 25% Tax</p>
@@ -611,7 +605,7 @@ if (isset($data['plansDetails'])) {
                                             <label class="p-0">Content</label>
                                             {!! json_decode($planData->description) !!}
                                         </div>
-                                        @if( ($planData->signup_fee !== '0.00') && ($planData->slug == $mysubscriptionslug ))
+                                        @if( ($planData->signup_fee !== '0.00') && ($planData->slug == $mysubscriptionslug) && !$subscriptionExpired)
                                             <br>
                                         <b class="active_package">You are currently subscribed to this package.</b>
                                         @else
@@ -756,15 +750,6 @@ if (isset($data['plansDetails'])) {
     });
 
     $(document).ready(function() {
-
-       @php
-       if( ($planData->signup_fee !== '0.00') && ($planData->slug == $mysubscriptionslug ) && ($current_Date > $subscription_Date)){
-       @endphp
-           alert('Plan has been expired. Please renew it');
-       @php
-       }
-       @endphp
-
         $('#number_on_card').bind('keyup paste', function() {
             this.value = this.value.replace(/[^0-9]/g, '');
         });

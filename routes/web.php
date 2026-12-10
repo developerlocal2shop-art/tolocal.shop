@@ -139,6 +139,7 @@ Route::get('listings/details/{id}', [Listing::class, 'details'])->name('listing.
 Route::post('chatbot/{companyId}', [CompanyChatbotController::class, 'ask'])
     ->whereNumber('companyId')->middleware('throttle:10,1')->name('company.chatbot.ask');
 
+Route::post('listings/details/booking/header', [Listing::class, 'appointmentBooking'])->name('appointment.booking.header');
 Route::post('listings/details/booking', [Listing::class, 'appointmentBooking'])->name('appointment.booking');
 Route::post('listings/customerclub/reg', [Listing::class, 'CustomerClubReg'])->name('customerclub.reg');
 Route::get('customer-club/messages', [Listing::class, 'getMessages'])->name('get.all.customer.club.messages');

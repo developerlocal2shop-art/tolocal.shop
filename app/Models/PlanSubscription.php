@@ -27,9 +27,23 @@ class PlanSubscription extends Model
     public function userData(){
         return $this->hasMany(User::class, 'directory_id','subscriber_id');
     }
+
+    public function isExpired(): bool
+    {
+        if ($this->type === 'recurring' && $this->paypal_subscription_id) {
+            return strtolower((string) $this->statuss) !== 'active';
+        }
+
+        return $this->ends_at !== null
+            && \Illuminate\Support\Carbon::parse($this->ends_at)->isPast();
+    }
 	
 	public function canUseFeature(string $featureSlug): bool
     {
+	    if ($this->isExpired()) {
+	        return false;
+	    }
+
         //dd($featureSlug);
         $featureValue = $this->getFeatureValue($featureSlug);
         $usage = $this->usage()->byFeatureSlug($featureSlug)->first();
@@ -54,6 +68,10 @@ class PlanSubscription extends Model
 
     public function getFeatureUsage(string $featureSlug): int
     {
+        if ($this->isExpired()) {
+            return 0;
+        }
+
         //$usage = $this->usage()->byFeatureSlug($featureSlug)->first();
         $usage = $this->usage()->byFeatureSlug($featureSlug)->firstOrFail();
         if(!$usage){
