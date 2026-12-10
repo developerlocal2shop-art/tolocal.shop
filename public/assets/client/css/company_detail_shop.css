@@ -2090,7 +2090,7 @@ p#staticBackdropLabel {
 }
 
 .link-css-mobile i {
-    font-size: 23px;
+    font-size: 15px;
     margin: 1px;
 }
 
@@ -2218,7 +2218,7 @@ header {
 }
 
 .secondary_nav {
-    padding: 8px 0;
+    padding: 5px 0;
 }
 
 .visit_the_shop {
@@ -2466,7 +2466,7 @@ span.cc_respondata {
     gap: 10px;
     width: 100%;
     min-height: 62px;
-    margin: 8px auto;
+    margin: 5px auto;
     padding: 10px 12px;
     border: 1px solid #dce8e6;
     border-radius: 12px;

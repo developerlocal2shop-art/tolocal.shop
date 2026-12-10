@@ -3901,6 +3901,43 @@
 </script>
 
 <style>
+    #listing_banner,
+    .common_banner {
+        width: 100%;
+        overflow: hidden;
+    }
+
+    #listing_banner .hero_in.shop_detail,
+    .common_banner .hero_in.shop_detail {
+        width: 100%;
+        height: clamp(280px, 30vw, 380px) !important;
+        min-height: 0 !important;
+        max-height: 380px !important;
+        overflow: hidden;
+    }
+
+    #listing_banner .hero_in.shop_detail > img,
+    .common_banner .hero_in.shop_detail > img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        min-height: 0 !important;
+        object-fit: cover;
+        object-position: center;
+    }
+
+    #listing_banner .owl-item img {
+        min-height: 0 !important;
+    }
+
+    @media (max-width: 767px) {
+        #listing_banner .hero_in.shop_detail,
+        .common_banner .hero_in.shop_detail {
+            height: clamp(210px, 56vw, 270px) !important;
+            max-height: 270px !important;
+        }
+    }
+
     #lightboxOverlay {
         position: fixed !important;
         background: rgba(8, 12, 20, 0.94) !important;

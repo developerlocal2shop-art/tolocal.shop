@@ -25,15 +25,9 @@
     <div class="container margin_60_35">
 
         <div class="container-fluid">
-            @if(session('success'))
-                <div class="alert alert-success">
-                    {{ session('success') }}
-                </div>
-            @endif
-
-            @if(session('error'))
-                <div class="alert alert-danger">
-                    {{ session('error') }}
+            @if(session('success') || session('error'))
+                <div class="alert alert-{{ session('success') ? 'success' : 'danger' }}">
+                    {{ session('success') ?? session('error') }}
                 </div>
             @endif
 
@@ -45,8 +39,8 @@
                         <div class="row">
 
                             <div class="snip1214">
-                                <?php 
-                                $i = 0; 
+                                <?php
+                                $i = 0;
                                 if($mysubscription){
                                     $mysubscriptionslug = $mysubscription->slug??'';
                                     $subscriptionExpired = $mysubscription->isExpired();
@@ -55,7 +49,7 @@
                                     $subscriptionExpired = false;
                                 }
                                 ?>
-                                @foreach($plans as $row)                             
+                                @foreach($plans as $row)
                                 @php
                                 if($paymentTrasaction){
                                     $paymenttransaction_type = $paymentTrasaction->type;
@@ -73,7 +67,7 @@
                                             <span class="plan-price notranslate">
                                             @if($paymenttransaction_type == 'auto_payment' && strtolower($paymentTrasaction->package_name) == $row->slug )
                                                 {{ $row->currency }}{{ $row->signup_fee }}
-                                            @else 
+                                            @else
                                                 @if($subscriptionExpired && ($row->slug == $mysubscriptionslug) && ($row->signup_fee !== '0.00'))
                                                     @php
                                                         $pprice = $row->signup_fee * $row->invoice_period;
@@ -89,14 +83,14 @@
                                         </span>
 
                                         <span class="plan-type">/ @if($row->invoice_interval == 'months')month @else {{ $row->invoice_interval }} @endif</span>
-                                        
-                                        @if($paymenttransaction_type == 'auto_payment' && strtolower($paymentTrasaction->package_name) == $row->slug ) 
+
+                                        @if($paymenttransaction_type == 'auto_payment' && strtolower($paymentTrasaction->package_name) == $row->slug )
                                         @else
                                         <b>Minimum {{ $row->invoice_period }} months ({{ number_format($pprice, 2, ',', ' ') }})</b>
                                         @endif
 
                                         @endif
-                                        
+
                                         @if($paymenttransaction_type == 'auto_payment' && strtolower($paymentTrasaction->package_name) == $row->slug )
                                             <div class="introduction">
                                                 <p> Auto payment mode has activated for {{ $row->invoice_period }} months. </p>
@@ -120,11 +114,11 @@
                                             @endif
 
                                         @endif
-                                       
+
                                         @if($row->invoice_period > 0)
                                             + Tax 25%
                                         @endif
-                                       
+
 
                                     </div>
 
@@ -134,11 +128,11 @@
                                     </div>
 
                                     @if($i != 0)
-                                           
+
                                         <div class="plan-select">
                                             <a href="{{ route('company.package.details',$row->id) }}">Select Plan</a>
                                         </div>
-                                            
+
                                     @endif
 
 

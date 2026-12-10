@@ -77,12 +77,12 @@ class AdminAuthController extends Controller
             $user = auth()->guard('webadmin')->user();
             
             if(auth()->guard('webadmin')->user()->role_id==1){
-                \Session::put('success','You are Login successfully!!');
-                return redirect()->route('admin.dashboard.index');
+                return redirect()->route('admin.dashboard.index')
+                    ->with('success', 'You are Login successfully!!');
             }else{
                 \Session::flush();
-                \Session::put('success','You have no access to login');        
-                return redirect(route('adminLogin'));
+                return redirect(route('adminLogin'))
+                    ->with('error', 'You have no access to login');
             }
             
             

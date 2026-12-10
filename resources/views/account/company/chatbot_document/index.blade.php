@@ -310,19 +310,16 @@
             ];
         @endphp
 
-        {{-- Success message --}}
-        @if(session('success'))
-            <div class="alert alert-success">
-                {{ session('success') }}
+        @php
+            $successMessage = session('success');
+            $errorMessage = session('error');
+            $alertMessage = $successMessage ?: $errorMessage;
+        @endphp
+        @isset($alertMessage)
+            <div class="alert alert-{{ $successMessage ? 'success' : 'danger' }}">
+                {{ $alertMessage }}
             </div>
-        @endif
-
-        {{-- Error message --}}
-        @if(session('error'))
-            <div class="alert alert-danger">
-                {{ session('error') }}
-            </div>
-        @endif
+        @endisset
 
         {{-- Validation errors --}}
         @if($errors->any())
