@@ -927,122 +927,6 @@
 
         </div>
 
-        <div class="col-md-12 listing-social-row">
-
-            <div class="left_side_breadcrumb new_social_data">
-
-                <?php
-                if (isset($data['contactData'])) {
-                    $contactData = $data['contactData'];
-                ?>
-                @if(!empty($contactData->facebook) || (!empty($contactData->twitter)) || (!empty($contactData->linkedin)) || (!empty($contactData->pinterest)) || (!empty($contactData->whatsapp)) || (!empty($contactData->instagram)) || (!empty($contactData->tiktok)) || (!empty($contactData->youtube)) || (!empty($contactData->snapchat)))
-
-                <div class="link-css-mobile">
-                    <div class="col-md-12">
-                        @if($contactData->facebook)
-                            <a href="//{{preg_replace('(^https?://)', '', $contactData->facebook??'' )}}" target="_blank" class="btn btn-info btn-sm">
-                            <i class="fa fa-facebook" aria-hidden="true"></i>
-                            </a>
-                        @endif
-                        @if($contactData->twitter)
-                            <a href="//{{preg_replace('(^https?://)', '', $contactData->twitter??'' )}}" target="_blank" class="btn btn-info btn-sm">
-                            Twitter
-                            </a>
-                        @endif
-                        @if($contactData->linkedin)
-                            <a href="//{{preg_replace('(^https?://)', '', $contactData->linkedin??'' )}}" target="_blank" class="btn btn-info btn-sm">
-                            <i class="fa fa-linkedin" aria-hidden="true"></i>
-                            </a>
-                        @endif
-                        @if($contactData->pinterest)
-                            <a href="//{{preg_replace('(^https?://)', '', $contactData->pinterest??'' )}}" target="_blank" class="btn btn-info btn-sm">
-                            <i class="fa fa-pinterest" aria-hidden="true"></i>
-                            </a>
-                        @endif
-                        @if($contactData->whatsapp)
-                            <a href="//{{preg_replace('(^https?://)', '', $contactData->whatsapp??'' )}}" target="_blank" class="btn btn-info btn-sm">
-                            Whatsapp
-                            </a>
-                        @endif
-                        @if($contactData->instagram)
-                            <a href="//{{preg_replace('(^https?://)', '', $contactData->instagram??'' )}}" target="_blank" class="btn btn-info btn-sm">
-                            <i class="fa fa-instagram" aria-hidden="true"></i>
-                            </a>
-                        @endif
-                        @if($contactData->tiktok)
-                            <a href="//{{preg_replace('(^https?://)', '', $contactData->tiktok??'' )}}" target="_blank" class="btn btn-info btn-sm">
-                            X
-                            </a>
-                        @endif
-                        @if($contactData->youtube)
-                            <a href="//{{preg_replace('(^https?://)', '', $contactData->youtube??'' )}}" target="_blank" class="btn btn-info btn-sm">
-                                <i class="fa fa-youtube" aria-hidden="true"></i>
-                            </a>
-                        @endif
-                        @if($contactData->snapchat)
-                            <a href="//{{preg_replace('(^https?://)', '', $contactData->snapchat??'' )}}" target="_blank" class="btn btn-info btn-sm">
-                            Snapchat
-                            </a>
-                        @endif
-
-
-                    </div>
-                </div>
-                @endif
-                <?php } ?>
-
-                <?php if(!empty($data['website_links'])){ ?>
-                <div class="row mb-1 link-css-mobile">
-                    <div class="col-md-12">
-                        <a class="add_bottom_15 link-headings">{{__("message.website_links")}}</a>
-                        @foreach($data['website_links'] as $websitelinks)
-                        <a href="{{ $websitelinks->link }}" target="_blank" class="btn btn-info btn-sm">{{ $websitelinks->name }} </a>
-                        @endforeach
-                    </div>
-                </div>
-                 <?php } ?>
-
-            </div>
-            <div class="right_side_links new_breadcrumb_data">
-                <span class="loc_open mr-2">
-                    <a href="{{ route('listing') }}" style="color: #32a067;">
-                        {{__("message.menu_text_listing")}}>
-                    </a>
-                </span>
-                <span class="loc_open mr-2">
-                    <a style="color: #32a067;">
-                        <?php echo end($currentUrl); ?>>
-                    </a>
-                </span>
-                <div class="add_bottom_15 likebtn_alignment" style="margin-bottom: 0px;">
-                    <span class="mr-2" >
-                        <div class="postmeta">
-                            <ul>
-                                <li>
-                                    <input type="hidden" name="type_item" id="type_items" value="directory">
-                                    <input type="hidden" name="country_code" id="country_code" value="{{$countryCode}}">
-                                    <input type="hidden" name="state" id="state" value="{{$state}}">
-                                    <input type="hidden" name="city" id="city" value="{{$city}}">
-                                    <a href="javascript:void(0);" id="listinglikedtotal" class="notranslate" title="Like Listing" productid="{{ $data['mainDirectoryDetails']->directoryLanguage[0]->directory_id }}" onclick="addToLikeCounter(this, <?php echo $data['mainDirectoryDetails']->directoryLanguage[0]->directory_id ?>)">
-                                        <i class="fa fa-thumbs-up notranslate" aria-hidden="true"></i>
-                                        (
-                                            <span class="notranslate">
-                                                @if(count(Helper::CountLikeData('directory',$data['mainDirectoryDetails']->directoryLanguage[0]->directory_id)) != 0)
-                                                    {{ count(Helper::CountLikeData('directory',$data['mainDirectoryDetails']->directoryLanguage[0]->directory_id)) }}
-                                                @else
-                                                    {{ 0 }}
-                                                @endif
-                                            </span>
-                                        ) Like
-                                    </a>
-                                </li>
-                            </ul>
-                        </div>
-                    </span>
-                </div>
-            </div>
-
-        </div>
     </div>
 
     @php
@@ -1242,6 +1126,123 @@
             </div>
         </div>
     <?php } ?>
+
+    <div class="col-md-12 listing-social-row">
+
+        <div class="left_side_breadcrumb new_social_data">
+
+            <?php
+            if (isset($data['contactData'])) {
+                $contactData = $data['contactData'];
+            ?>
+            @if(!empty($contactData->facebook) || (!empty($contactData->twitter)) || (!empty($contactData->linkedin)) || (!empty($contactData->pinterest)) || (!empty($contactData->whatsapp)) || (!empty($contactData->instagram)) || (!empty($contactData->tiktok)) || (!empty($contactData->youtube)) || (!empty($contactData->snapchat)))
+
+            <div class="link-css-mobile">
+                <div class="col-md-12">
+                    @if($contactData->facebook)
+                        <a href="//{{preg_replace('(^https?://)', '', $contactData->facebook??'' )}}" target="_blank" class="btn btn-info btn-sm">
+                        <i class="fa fa-facebook" aria-hidden="true"></i>
+                        </a>
+                    @endif
+                    @if($contactData->twitter)
+                        <a href="//{{preg_replace('(^https?://)', '', $contactData->twitter??'' )}}" target="_blank" class="btn btn-info btn-sm">
+                        Twitter
+                        </a>
+                    @endif
+                    @if($contactData->linkedin)
+                        <a href="//{{preg_replace('(^https?://)', '', $contactData->linkedin??'' )}}" target="_blank" class="btn btn-info btn-sm">
+                        <i class="fa fa-linkedin" aria-hidden="true"></i>
+                        </a>
+                    @endif
+                    @if($contactData->pinterest)
+                        <a href="//{{preg_replace('(^https?://)', '', $contactData->pinterest??'' )}}" target="_blank" class="btn btn-info btn-sm">
+                        <i class="fa fa-pinterest" aria-hidden="true"></i>
+                        </a>
+                    @endif
+                    @if($contactData->whatsapp)
+                        <a href="//{{preg_replace('(^https?://)', '', $contactData->whatsapp??'' )}}" target="_blank" class="btn btn-info btn-sm">
+                        Whatsapp
+                        </a>
+                    @endif
+                    @if($contactData->instagram)
+                        <a href="//{{preg_replace('(^https?://)', '', $contactData->instagram??'' )}}" target="_blank" class="btn btn-info btn-sm">
+                        <i class="fa fa-instagram" aria-hidden="true"></i>
+                        </a>
+                    @endif
+                    @if($contactData->tiktok)
+                        <a href="//{{preg_replace('(^https?://)', '', $contactData->tiktok??'' )}}" target="_blank" class="btn btn-info btn-sm">
+                        X
+                        </a>
+                    @endif
+                    @if($contactData->youtube)
+                        <a href="//{{preg_replace('(^https?://)', '', $contactData->youtube??'' )}}" target="_blank" class="btn btn-info btn-sm">
+                            <i class="fa fa-youtube" aria-hidden="true"></i>
+                        </a>
+                    @endif
+                    @if($contactData->snapchat)
+                        <a href="//{{preg_replace('(^https?://)', '', $contactData->snapchat??'' )}}" target="_blank" class="btn btn-info btn-sm">
+                        Snapchat
+                        </a>
+                    @endif
+
+
+                </div>
+            </div>
+            @endif
+            <?php } ?>
+
+            <?php if(!empty($data['website_links'])){ ?>
+            <div class="row mb-1 link-css-mobile">
+                <div class="col-md-12">
+                    <a class="add_bottom_15 link-headings">{{__("message.website_links")}}</a>
+                    @foreach($data['website_links'] as $websitelinks)
+                    <a href="{{ $websitelinks->link }}" target="_blank" class="btn btn-info btn-sm">{{ $websitelinks->name }} </a>
+                    @endforeach
+                </div>
+            </div>
+                <?php } ?>
+
+        </div>
+        <div class="right_side_links new_breadcrumb_data">
+            <span class="loc_open mr-2">
+                <a href="{{ route('listing') }}" style="color: #32a067;">
+                    {{__("message.menu_text_listing")}}>
+                </a>
+            </span>
+            <span class="loc_open mr-2">
+                <a style="color: #32a067;">
+                    <?php echo end($currentUrl); ?>>
+                </a>
+            </span>
+            <div class="add_bottom_15 likebtn_alignment" style="margin-bottom: 0px;">
+                <span class="mr-2" >
+                    <div class="postmeta">
+                        <ul>
+                            <li>
+                                <input type="hidden" name="type_item" id="type_items" value="directory">
+                                <input type="hidden" name="country_code" id="country_code" value="{{$countryCode}}">
+                                <input type="hidden" name="state" id="state" value="{{$state}}">
+                                <input type="hidden" name="city" id="city" value="{{$city}}">
+                                <a href="javascript:void(0);" id="listinglikedtotal" class="notranslate" title="Like Listing" productid="{{ $data['mainDirectoryDetails']->directoryLanguage[0]->directory_id }}" onclick="addToLikeCounter(this, <?php echo $data['mainDirectoryDetails']->directoryLanguage[0]->directory_id ?>)">
+                                    <i class="fa fa-thumbs-up notranslate" aria-hidden="true"></i>
+                                    (
+                                        <span class="notranslate">
+                                            @if(count(Helper::CountLikeData('directory',$data['mainDirectoryDetails']->directoryLanguage[0]->directory_id)) != 0)
+                                                {{ count(Helper::CountLikeData('directory',$data['mainDirectoryDetails']->directoryLanguage[0]->directory_id)) }}
+                                            @else
+                                                {{ 0 }}
+                                            @endif
+                                        </span>
+                                    ) Like
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </span>
+            </div>
+        </div>
+
+    </div>
 
     <div class="container" id="listing-detail-main-content">
         <div class="row">
@@ -3448,6 +3449,7 @@
 </script>
 
 <script type="text/javascript">
+
     'use strict';
 
     function createListingsMap(options) {
@@ -3463,8 +3465,7 @@
 
         /*
         ====================================================
-            Bind popup and highlighting features
-            to each marker
+            Bind popup and highlighting features to each marker
         ====================================================
         */
 
@@ -3472,7 +3473,7 @@
         var defaultIcon = L.icon({
             iconUrl: settings.markerPath,
             // shadowUrl: settings.markerShadow,
-            iconSize: [25, 37.5], // default size was 25, 37.5
+            iconSize: [25, 37.5],
             popupAnchor: [0, -18]
             , tooltipAnchor: [0, 19],
             // shadowSize: [25, 37.5],
@@ -3910,7 +3911,7 @@
     #listing_banner .hero_in.shop_detail,
     .common_banner .hero_in.shop_detail {
         width: 100%;
-        height: clamp(280px, 30vw, 380px) !important;
+        height: clamp(280px, 25vw, 380px) !important;
         min-height: 0 !important;
         max-height: 380px !important;
         overflow: hidden;

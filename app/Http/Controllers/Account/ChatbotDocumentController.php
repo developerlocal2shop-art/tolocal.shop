@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Account;
 
+use App\Helpers\Helper;
 use App\Http\Controllers\Controller;
 use App\Models\ChatbotCompanySetting;
 use App\Models\ChatbotDocument;
@@ -13,6 +14,7 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Throwable;
 use App\Jobs\ProcessChatbotDocument;
+use Illuminate\Support\Facades\Auth;
 
 class ChatbotDocumentController extends Controller
 {
@@ -33,16 +35,23 @@ class ChatbotDocumentController extends Controller
      */
     public function index()
     {
-        $company = $this->getCompany();
-        $documents = ChatbotDocument::where( 'company_id', $company->id )->latest()->paginate(10);
-        $chatbotSetting = ChatbotCompanySetting::where('company_id', $company->id)
-            ->value('chatbot_enabled');
-        $chatbotEnabled = $chatbotSetting === null || (bool) $chatbotSetting;
+        if (Auth::check()) {
+            if (Helper::getFeatureUses('company-chatbot') == false) {
+                return abort(404);
+            }
+            $company = $this->getCompany();
+            $documents = ChatbotDocument::where( 'company_id', $company->id )->latest()->paginate(10);
+            $chatbotSetting = ChatbotCompanySetting::where('company_id', $company->id)
+                ->value('chatbot_enabled');
+            $chatbotEnabled = $chatbotSetting === null || (bool) $chatbotSetting;
 
-        return view(
-            'account.company.chatbot_document.index',
-            compact('company', 'documents', 'chatbotEnabled')
-        );
+            return view(
+                'account.company.chatbot_document.index',
+                compact('company', 'documents', 'chatbotEnabled')
+            );
+        } else {
+            return abort(404);
+        }
     }
 
     /**
