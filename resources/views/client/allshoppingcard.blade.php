@@ -3,21 +3,42 @@
 @section('content')
 
 <style>
+    input#blog_searching_btn {
+        padding: 9px 10px;
+    }
+    .strip {
+        margin-bottom: 10px;
+    }
+    .widget {
+        margin-bottom: 0px !important;
+    }
+    .select2-container--default .select2-selection--single {
+        height: 30px;
+    }
     .stiky-map {
         top: 10px;
+    }
+    .checkbox_alignment .parentcat_filter {
+        margin: 10px 5px 0px 25px;
+    }
+    .filter_sub_blue_header.newClass {
+        top: -33px !important;
+    }
+    .sub_header_in {
+        padding: 50px 0;
     }
     .pagination {
         margin: -5px 0px 12px 5px;
     }
     .sub_header_in h1 {
-        margin: -3px 10px;
+        margin: 5px 10px;
     }
     .select2-container--default .select2-selection--single .select2-selection__rendered {
         font-weight: 500;
         color: #6f787f!important;
     }
     .select_city_home .select2-container--default .select2-selection--single .select2-selection__rendered {
-        line-height: 40px;
+        line-height: 32px;
         background: #fff !important;
     }
     .select2-container .select2-selection--single .select2-selection__rendered {
@@ -32,9 +53,7 @@
         border: 1px solid #ccc;
         margin: 5px -25px;
     }
-    .select2-container--default .select2-selection--single .select2-selection__arrow {
-        top: 6px;
-    }
+
     .acc_shop_filter #accordion.tree-stuc .area span {
         float: left;
         margin-bottom: 0;
@@ -75,6 +94,100 @@
         max-height: 600px;
         overflow: auto;
         scrollbar-width: thin;
+    }
+
+    .shopping_card_div {
+        margin-bottom: 24px;
+    }
+    .shopping_card_div .shopping_card_list_img {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        overflow: hidden;
+        border: 1px solid #e8edf2;
+        border-radius: 12px;
+        background: #fff;
+        box-shadow: 0 4px 16px rgba(27, 39, 51, 0.08);
+        transition: box-shadow 0.2s ease, transform 0.2s ease;
+    }
+    .shopping_card_div .shopping_card_list_img:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 10px 24px rgba(27, 39, 51, 0.14);
+    }
+    .shopping_card_div .shopping_card_list_img figure {
+        height: 235px;
+        max-height: none;
+        margin: 0;
+        overflow: hidden;
+        background: #f3f5f7;
+    }
+    .shopping_card_div .shopping_card_list_img figure a {
+        display: block;
+        width: 100%;
+        height: 100%;
+    }
+    .shopping_card_div .shopping_card_list_img figure img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.35s ease;
+    }
+    .shopping_card_div .shopping_card_list_img:hover figure img {
+        transform: scale(1.04);
+    }
+    .shopping_card_div .featured-body {
+        flex: 1;
+        padding: 18px 20px 20px;
+    }
+    .shopping_card_div .featured-body h3 {
+        margin: 0 0 9px;
+        font-size: 19px;
+        font-weight: 600;
+        line-height: 1.4;
+    }
+    .shopping_card_div .featured-body h3 a {
+        color: #263445;
+        text-decoration: none;
+        transition: color 0.2s ease;
+    }
+    .shopping_card_div .featured-body h3 a:hover {
+        color: #1877a8;
+    }
+    .shopping_card_div .featured-body > p {
+        margin: 0 0 16px;
+        color: #718096;
+        font-size: 14px;
+        line-height: 1.6;
+    }
+    .shopping_card_div .calendaricon_alignment {
+        display: block;
+        margin-top: auto;
+    }
+    .shopping_card_div .calendaricon_alignment ul {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+    .shopping_card_div .calendaricon_alignment li {
+        float: none;
+        padding: 0;
+    }
+    .shopping_card_div .calendaricon_alignment li span {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 15px;
+        border-radius: 6px;
+        background: #f2f6f9;
+        color: #596b7d;
+        font-size: 12px;
+        line-height: 1.3;
+    }
+    .shopping_card_div .calendaricon_alignment li i {
+        color: #1877a8;
     }
 
     @media (max-width: 767px) {
@@ -120,10 +233,22 @@
         }
 
     }
+    @media (max-width: 575px) {
+        .shopping_card_div {
+            flex: 0 0 100%;
+            max-width: 100%;
+        }
+        .shopping_card_div .shopping_card_list_img figure {
+            height: 210px;
+        }
+        .shopping_card_div .featured-body {
+            padding: 16px;
+        }
+    }
 
 </style>
 
-<div class="sub_header_in sticky_header">
+{{-- <div class="sub_header_in sticky_header">
     <div class="container-fluid">
         <a href="{{ url('/shoppingcard') }}">
             <h1><i class="fa fa-hand-point-right"></i> Shopping cards @if(!empty($_GET['searchtext']))
@@ -131,41 +256,41 @@
             </h1>
         </a>
     </div>
-</div>
+</div> --}}
 
 @php
-$currentfullurlfilter = url()->full();
-$currenturlafterfirstval = explode("?",$currentfullurlfilter);
-$currenturlafterfirstvalvariable = explode("=",$currenturlafterfirstval[1]??'');
+    $currentfullurlfilter = url()->full();
+    $currenturlafterfirstval = explode("?",$currentfullurlfilter);
+    $currenturlafterfirstvalvariable = explode("=",$currenturlafterfirstval[1]??'');
 
-$filterfirstvalue = $currenturlafterfirstvalvariable[0];
-$countvalueofparam = count($currenturlafterfirstval);
-$currenturl = url()->current();
-$currenturl = explode("/",$currenturl);
-$arrendvalue = end($currenturl);
+    $filterfirstvalue = $currenturlafterfirstvalvariable[0];
+    $countvalueofparam = count($currenturlafterfirstval);
+    $currenturl = url()->current();
+    $currenturl = explode("/",$currenturl);
+    $arrendvalue = end($currenturl);
 
-$params = ['cat' => [], 'subcat' => [], 'tags' => []];
-$categoryUrls = []; $subcategoryUrls = []; $listingtagsUrls = []; $amenityUrls = [];$trademarkUrls = [];
-if (isset($_SERVER['QUERY_STRING'])) {
-$query = explode('&', $_SERVER['QUERY_STRING']);
-} else {
-$query = [];
-}
-if (!empty($query[0])) {
-foreach ($query as $param) {
-list($name, $value) = explode('=', $param);
-$params[urldecode($name)][] = urldecode($value);
-}
-}
-if (!empty($params['cat'])) {
-$categoryUrls = $params['cat'];
-}
-if (!empty($params['subcat'])) {
-$subcategoryUrls = $params['subcat'];
-}
-if (!empty($params['tags'])) {
-$listingtagsUrls = $params['tags'];
-}
+    $params = ['cat' => [], 'subcat' => [], 'tags' => []];
+    $categoryUrls = []; $subcategoryUrls = []; $listingtagsUrls = []; $amenityUrls = [];$trademarkUrls = [];
+    if (isset($_SERVER['QUERY_STRING'])) {
+    $query = explode('&', $_SERVER['QUERY_STRING']);
+    } else {
+    $query = [];
+    }
+    if (!empty($query[0])) {
+    foreach ($query as $param) {
+    list($name, $value) = explode('=', $param);
+    $params[urldecode($name)][] = urldecode($value);
+    }
+    }
+    if (!empty($params['cat'])) {
+    $categoryUrls = $params['cat'];
+    }
+    if (!empty($params['subcat'])) {
+    $subcategoryUrls = $params['subcat'];
+    }
+    if (!empty($params['tags'])) {
+    $listingtagsUrls = $params['tags'];
+    }
 @endphp
 
 <form id="latlongform" action="{{route('pages')}}" enctype="multipart/form-data" method="get">
@@ -174,16 +299,15 @@ $listingtagsUrls = $params['tags'];
     <input type="hidden" id="long" name="long">
 </form>
 
-<div class="container-fluid margin_60_35">
-    <div class="widget search_blog">
-        <div class="row form-group justify-content-md-center">
+<div class="sub_header_in filter_sub_blue_header sticky_header">
+	<div class="container-fluid" style="padding: 0px 25px;">
+		<div class="row">
+			<div class="col-lg-2 col-md-2 ">
+				<a class="sk_fade" href="{{ url('/listings') }}"><h1><i class="fa fa-hand-point-right"></i> {{__("message.menu_text_listing")}}</h1></a>
+			</div>
+			<div class="col-lg-10 col-md-10" >
 
-            <div class="col-lg-3 col-md-5">
-
-            </div>
-
-            <div class="col-md-9">
-                <form action="{{ route('shoppingcard') }}" method="get" class="" id="searchEvent_data"
+                <form action="{{ route('shoppingcard') }}" method="get" class="search_blog widget"  id="searchEvent_data"
                     enctype="multipart/form-data">
                     <div class="row">
 
@@ -191,7 +315,6 @@ $listingtagsUrls = $params['tags'];
                             <input type="text" name="search_string" style="display: unset; "
                                 value="@if(!empty($_GET['search_string'])){{ $_GET['search_string'] }}@endif"
                                 id="search_string" class="form-control" placeholder="Search text..">
-
                         </div>
 
                         <div class="col-md-3 @error('directoryId') errorClass @enderror">
@@ -213,8 +336,6 @@ $listingtagsUrls = $params['tags'];
                                     style="cursor: pointer;top: 0px !important;right: 30px !important;font-family: FontAwesome">
                                 </span>
                         </div>
-                        <div class="col-md-1">
-                        </div>
 
                         <div class="col-md-4 select_city_home notranslate">
                             <select class="wide2 notranslate" name="city_name" id="city_name" class="form-control" onChange="getchangeTheSessionData(this)" style="width: 200px;">
@@ -222,11 +343,25 @@ $listingtagsUrls = $params['tags'];
                             </select>
                         </div>
 
-
-
                     </div>
                 </form>
+
+			</div>
+		</div>
+	</div>
+</div>
+
+<div class="container-fluid acc_shop_filter" style="padding: 0px 25px;">
+    <div class="widget search_blog">
+        <div class="row form-group justify-content-md-center">
+
+            {{-- <div class="col-lg-3 col-md-5">
+
             </div>
+
+            <div class="col-md-9">
+
+            </div> --}}
 
         </div>
 
@@ -380,7 +515,7 @@ $listingtagsUrls = $params['tags'];
                 @foreach($data['shoppingcard'] as $row)
 
                 <!-- A Single Listing Starts-->
-                <div class="col-lg-6 col-md-6 listing-div">
+                <div class="col-lg-6 col-md-6 listing-div shopping_card_div">
                     <div class="strip grid featured-tag-border shopping_card_list_img">
                         <div class="row">
                             <div class="col-md-12">
@@ -496,7 +631,7 @@ $listingtagsUrls = $params['tags'];
     }
 
     i.fa.fa-calendar {
-        font-size: 1.25rem;
+        font-size: 1rem;
     }
 </style>
 </main>

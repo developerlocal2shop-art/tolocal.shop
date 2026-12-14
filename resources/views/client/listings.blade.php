@@ -595,7 +595,8 @@
 		<x-Clientfilter :directoryData="$directoryDetails" />
 		<!-- /aside -->
 		<div class="col-xl-6 col-md-12 order-xl-1 order-2 listing_div" id="listings">
-			<div class="row" data-aos="zoom-in"  data-aos-duration="1000">
+
+            <div class="row" data-aos="zoom-in"  data-aos-duration="1000">
 
 				<div class="select_city_home col-md-4 notranslate">
 					<select name="city_name" id="city_name" class="form-control wide2 notranslate" onChange="getchangeTheSessionData(this)" style="width: 200px;"> </select>
@@ -613,7 +614,6 @@
 						@endforeach
 					</select>
 				</div>
-
 
 				<div class="col-lg-5">
 					@if ($directoryDetails->count() > 0)
