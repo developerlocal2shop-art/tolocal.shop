@@ -1671,6 +1671,11 @@ class Listing extends Controller
             'company_id',
             $id
         )->exists();
+        $hasChatbotProducts = DB::table('product')
+            ->where('directory_id', $id)
+            ->where('deleted', '0')
+            ->where('status', 'Active')
+            ->exists();
 
         $data['address']                    = DB::table('directory_location')->where('directory_id', $id)->first();
         $data['bannerImage']                = DB::table('directory_media_listing_image')->select('*')->where('directory_id', $id)->get()->toArray();
@@ -1874,9 +1879,9 @@ class Listing extends Controller
                     $user = isset(auth()->guard('web')->user()->id) ? auth()->guard('web')->user()->id : 0;
                     $wishlists = Wishlist::select("*")->where("user_id", $user)->orderby('id', 'desc')->get()->toArray();
                     $wishlists_dir = DB::table('wislist_directory')->select("*")->where("user_id", $user)->orderby('id', 'desc')->get()->toArray();
-                    return view('client.listingdetails', ['data' => $data, 'most_viewed_listings' => $most_viewed_listings, 'metadata' => $metadata, 'wishlists' => $wishlists, 'wishlists_dir' => $wishlists_dir, 'userData' => $userdetails, 'chatbotEnabled' => $chatbotEnabled, 'hasChatbotDocuments' => $hasChatbotDocuments]);
+                    return view('client.listingdetails', ['data' => $data, 'most_viewed_listings' => $most_viewed_listings, 'metadata' => $metadata, 'wishlists' => $wishlists, 'wishlists_dir' => $wishlists_dir, 'userData' => $userdetails, 'chatbotEnabled' => $chatbotEnabled, 'hasChatbotDocuments' => $hasChatbotDocuments, 'hasChatbotProducts' => $hasChatbotProducts]);
                 } else {
-                    return view('client.listingdetails', ['data' => $data, 'most_viewed_listings' => $most_viewed_listings, 'metadata' => $metadata, 'wishlists' => $wishlists, 'wishlists_dir' => $wishlists_dir, 'userData' => $userdetails, 'chatbotEnabled' => $chatbotEnabled, 'hasChatbotDocuments' => $hasChatbotDocuments]);
+                    return view('client.listingdetails', ['data' => $data, 'most_viewed_listings' => $most_viewed_listings, 'metadata' => $metadata, 'wishlists' => $wishlists, 'wishlists_dir' => $wishlists_dir, 'userData' => $userdetails, 'chatbotEnabled' => $chatbotEnabled, 'hasChatbotDocuments' => $hasChatbotDocuments, 'hasChatbotProducts' => $hasChatbotProducts]);
                 }
 
             // } catch (Exception $e) {

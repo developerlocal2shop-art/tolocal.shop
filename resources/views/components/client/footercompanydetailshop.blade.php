@@ -834,7 +834,7 @@ $(document).ready(function() {
         , paginationSpeed: 400
         , pagination: false
         , navigation : true
-        , items: 1
+        , items: 3
         ,navigationText : ['<i class="fa fa-angle-left" aria-hidden="true"></i>','<i class="fa fa-angle-right" aria-hidden="true"></i>']
 
         ,dots: true

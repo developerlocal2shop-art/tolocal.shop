@@ -1,47 +1,45 @@
+<link rel="stylesheet" href="{{ asset('assets/client/css/company_detail_shop.css') }}">
 <?php
 $cartdata = count(session()->get('cart', []));
 $getDirectoryData = Helper::getDirectoryIdSlug($mainProductD->directory_id);
 ?>
 <a href="#menu" class="btn_mobile">
-    <div class="hamburger hamburger--spin" id="hamburger">
-        <div class="hamburger-box">
-            <div class="hamburger-inner"></div>
+        <div class="hamburger hamburger--spin" id="hamburger">
+            <div class="hamburger-box">
+                <div class="hamburger-inner"></div>
+            </div>
+        </div>
+    </a>
+    <div class="google_translate_mobile city_name_mobile">
+        @if ($getDirectoryData)
+            @if (!empty($getDirectoryData->company_logo))
+                <img src="{{ env('IMAGE_PATH') . $getDirectoryData->company_logo }}" height="auto" alt="" class="logo_normal_center">
+            @else
+                <h2 class="notranslate company_d_title">{{ $getDirectoryData->title }}</h2>
+            @endif
+        @endif
+        <b id="google_translate_element_mobile"></b>
+        <div class="logo_wrapper">
+            <p class="logo_city_name">{{ in_array(session('location_selection_source'), ['manual', 'global'], true) ? session('filter_city') : (session('current_city') ?: session('filter_city')) }}</p>
         </div>
     </div>
-</a>
-<nav id="menu" class="main-menu" >
-    <ul>
-            <a href="" title="ToLocal.shop Directory Listing CMS" class="desktop_detail_logo" >
-                @if ($getDirectoryData)
-                    @if (!empty($getDirectoryData->company_logo))
-                        <img src="{{env('IMAGE_PATH').$getDirectoryData->company_logo }}" height="auto" alt="" class="logo_normal_center"> <br>
-                    <style>
-                        .company_details_logo_img {
-                            cursor: pointer;
-                            width: 50px !important;
-                            float: left;
-                            margin: 23px 15px;
-                        }
-                    </style>
-                    @else
-                    <style>
-                        .company_details_logo_img {
-                            cursor: pointer;
-                            width: 50px !important;
-                            float: left;
-                            margin: 40px 45px;
-                        }
-                        img.logo_normal_center {
-                            margin: -10px 0px 10px 0px !important;
-                        }
-                    </style>
-                    <img src="{{ env('IMAGE_PATH').'files/logo/'.$headerData->logo_name_thumbnail }}" width="165" height="35" alt="" class="logo_normal_center">
-                    @endif
 
-                @else
-                    <img src="{{ env('IMAGE_PATH').'files/logo/'.$headerData->logo_name_thumbnail }}" width="165" height="35" alt="" class="logo_normal_center">
-                @endif
-            </a>
+    <div class="city_name_desktop">
+        @if ($getDirectoryData)
+            @if (!empty($getDirectoryData->company_logo))
+                <img src="{{ env('IMAGE_PATH') . $getDirectoryData->company_logo }}" height="auto" alt="" class="logo_normal_center">
+            @else
+                <h2 class="notranslate company_d_title">{{ $getDirectoryData->title }}</h2>
+            @endif
+        @endif
+
+        <div class="logo_wrapper">
+            <p class="logo_city_name">{{ in_array(session('location_selection_source'), ['manual', 'global'], true) ? session('filter_city') : (session('current_city') ?: session('filter_city')) }}</p>
+        </div>
+    </div>
+<nav id="menu" class="main-menu listing-detail-menu-hidden">
+    <ul>
+
             <li style="display:none;" class="company_detail_menu title-text-main notranslate">
                 <span><a href="{{ URL::to('/') }}">{{__("message.menu_text_home")}}</a></span>
             </li>
@@ -108,70 +106,7 @@ $getDirectoryData = Helper::getDirectoryIdSlug($mainProductD->directory_id);
                 </span>
             </li>
 
-            {{-- <li style="display:none;" class="company_detail_menu nav-item dropdown">
-                <span> --}}
-                    {{-- <a class="nav-link dropdown-toggle desktop" id="navbarDropdown" href="{{ route('shop') }}">
-                        <span>
 
-                            Products
-                        </span>
-                    </a> --}}
-                    {{-- <a class="nav-link mobile" href="{{ route('shop') }}">
-                        Products
-                    </a> --}}
-                    {{-- <span class="nav-link dropdown-toggle mobile" id="navbarDropdown" aria-haspopup="true" href="{{ route('shop') }}">
-                    Products
-                    </span> --}}
-                    {{-- <div class="dropdown-menu" aria-labelledby="navbarDropdown">
-                        <div class="container2">
-                            <div class="row">
-                                <div class="col-md-12">
-                                    <a class="nav-link mobile" href="{{ route('shop') }}" style=" color: #1f2d3d !important; margin: -6px 70px -20px 1px; text-align: center; text-decoration: underline; padding: 0;">
-                                        Products
-                                        <hr>
-                                    </a>
-                                    <?php //foreach($data['procategories'] as $parentcat){ ?>
-                                    @php
-                                        $count_pro_cat = Helper::getExistingCatByProduct($parentcat->id);
-                                    @endphp
-                                    @if($count_pro_cat > 0)
-                                    <div class="menu-list">
-                                        <a href="{{ url('shop?cat='.$parentcat->id.'') }}" class="notranslate">
-                                            <h5>
-                                                <span> <i class="{{ $parentcat->icon_class }}" aria-hidden="true"></i> </span>
-                                               {{ ($parentcat->name!='')?$parentcat->name:$parentcat->name }} </h5>
-                                        </a>
-
-                                        <ul>
-                                        <?php
-                                        //foreach($data['prosubcategories'] as $subcat){
-                                        //$count_pro_sub_cat = Helper::getExistingSubCatByProduct($subcat->id);
-                                        //if($count_pro_sub_cat > 0){
-                                        //if($subcat->parent_id == $parentcat->id){
-                                        ?>
-                                            <li>
-                                                <a href="{{ url('shop?subcat='.$subcat->id.'') }}" class="notranslate">
-                                                    <span>
-                                                        @if($subcat->icon_class != '')
-                                                            <i class="{{ $subcat->icon_class }}" aria-hidden="true"></i>
-                                                        @else
-                                                            <i class="fa fa-caret-right" aria-hidden="true"></i>
-                                                        @endif
-                                                    </span>
-                                                    {{ ($subcat->name!='')?$subcat->name:$subcat->name }}
-                                                </a>
-                                            </li>
-                                            <?php //} }  } ?>
-                                        </ul>
-                                    </div>
-                                    @endif
-                                    <?php // } ?>
-                                </div>
-                            </div>
-                        </div>
-                    </div> --}}
-                {{-- </span>
-            </li> --}}
             <li style="display:none;" class="company_detail_menu"><span><a class="notranslate" href="{{ route('blog') }}">{{ ucfirst(__("message.menu_text_blog"))}}</a></span></li>
             <li style="display:none;" class="company_detail_menu"><span><a class="notranslate" href="{{ route('event') }}">{{ ucfirst(__("message.menu_text_event")) }}</a></span></li>
             <li style="display:none;" class="company_detail_menu"><span><a class="notranslate" href="{{ route('contact') }}">{{ ucfirst(__("message.menu_text_contact"))}}</a></span></li>
@@ -296,27 +231,25 @@ $getDirectoryData = Helper::getDirectoryIdSlug($mainProductD->directory_id);
 
 
     </ul>
-    <img src="{{ asset('assets/client/images/company_detail_logo.jpg') }}" height="auto" alt="" class="company_details_logo_img">
 
 </nav>
-<b class="locally">
-<span class="company_details_logo">
 
-    {{-- <img src="{{ env('IMAGE_PATH').'files/logo/'.$headerData->logo_name_thumbnail }}" height="auto" alt="" class="logo_normal_center mobile"> --}}
-    @if ($getDirectoryData)
-        @if (!empty($getDirectoryData->company_logo))
-            <img src="{{env('IMAGE_PATH').'/'.$getDirectoryData->company_logo }}" height="auto" alt="" class="logo_normal_center mobile">
-        @else
-        <img src="{{ env('IMAGE_PATH').'files/logo/'.$headerData->logo_name_thumbnail }}" height="auto" alt="" class="logo_normal_center mobile">
+    <div class="listing-local-promo">
+        <p class="listing-local-promo__text">
+            Find MORE local shopping and relaxation HERE:
+        </p>
+        <a href="#menu" class="btn_mobile">
+            <img src="{{ asset('assets/client/images/company_detail_logo.jpg') }}" alt="Other Local" class="company_details_logo_img hamburger hamburger--spin" role="button" tabindex="0" aria-label="Open menu">
+        </a>
+        <img src="{{ asset('assets/client/images/company_detail_logo.jpg') }}" alt="Other Local" class="company_details_logo_img company_details_logo_img_desktop" role="button" tabindex="0" aria-label="Open menu">
+
+
+        @if (!empty($getDirectoryData->company_logo))@else
+        <h2 class="notranslate logo_normal_center mobile company_title_mobile">
+            {{ $getDirectoryData->title }}
+        </h2>
         @endif
-    @else
-    <img src="{{ env('IMAGE_PATH').'files/logo/'.$headerData->logo_name_thumbnail }}" height="auto" alt="" class="logo_normal_center mobile">
-    @endif
-
-</span>
-</b>
-
-<span class="locally_text">Shop locally for a vibrant local trade</span>
+    </div>
 
 
 <style type="text/css">
@@ -606,19 +539,14 @@ $getDirectoryData = Helper::getDirectoryIdSlug($mainProductD->directory_id);
         line-height: 25px;
         top: 9px;
     }
-    img.logo_normal_center {
-        width: 350px;
-        margin: -10px 0px 0px 0px;
-    }
+
     .company_details_logo_img {
         cursor: pointer;
         width: 65px !important;
         margin: -7px 0px 0px 0px !important;
         position: absolute;
     }
-    img.logo_normal_center {
-        width: 235px;
-    }
+
     div#company_imp_tags_div span a {
         font-size: 13px;
     }
@@ -742,10 +670,6 @@ $getDirectoryData = Helper::getDirectoryIdSlug($mainProductD->directory_id);
             box-sizing: content-box;
         }
 
-        img.logo_normal_center {
-            width: 200px;
-            margin: 10px 15px;
-        }
         ul.mm-listview {
             line-height: 14px;
             text-align: left;
@@ -770,10 +694,7 @@ $getDirectoryData = Helper::getDirectoryIdSlug($mainProductD->directory_id);
             margin: -5px 0px -5px -20px;
             font-size: 17px;
         }
-        .google_translate_mobile {
-            float: right;
-            margin: 0px 10px;
-        }
+
         .locally {
             float: none;
             margin: -29px 0px 0px 0px;
@@ -848,5 +769,54 @@ $getDirectoryData = Helper::getDirectoryIdSlug($mainProductD->directory_id);
         padding: 2px 5px;
         font-size: 10px;
         font-weight: bold;
+    }
+
+    header.header.listing-detail-header,
+    header.header.listing-detail-header.sticky {
+        --listing-header-color: {{ $getDirectoryData->company_color ?? '#2f4a7c' }};
+        position: sticky !important;
+        top: 0 !important;
+        z-index: 10000;
+    }
+
+    header.header.listing-detail-header .hamburger-inner,
+    header.header.listing-detail-header .hamburger-inner::before,
+    header.header.listing-detail-header .hamburger-inner::after {
+        background-color: #fff;
+    }
+
+    @media (min-width: 768px) and (max-width: 991px) {
+        header.header.listing-detail-header .city_name_desktop {
+            position: static;
+            flex: 1 1 auto;
+            width: auto;
+            min-width: 0;
+            margin: 0;
+            text-align: left;
+        }
+
+        header.header.listing-detail-header .city_name_desktop img.logo_normal_center {
+            width: auto;
+            max-width: min(36vw, 210px);
+            max-height: 54px;
+            margin: 0 !important;
+            object-fit: contain;
+        }
+    }
+
+    @media (max-width: 767px) {
+
+
+        header.header.listing-detail-header .city_name_mobile .logo_city_name {
+            margin: 5px 0px !important;
+            padding: 5px 10px !important;
+            font-size: 11px !important;
+            line-height: 1.2;
+        }
+        b#google_translate_element_mobile {
+            float: right;
+            margin: 12px 185px;
+            position: absolute;
+        }
     }
 </style>

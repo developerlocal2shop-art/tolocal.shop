@@ -586,6 +586,12 @@
         outline: 3px solid rgba(49, 104, 173, 0.25);
         outline-offset: 2px;
     }
+    .assured {
+        margin: -38px 0px 3px 0px;
+    }
+    .strip .wrapper p {
+        margin-bottom: 0px;
+    }
 </style>
 <script type="text/javascript">
 

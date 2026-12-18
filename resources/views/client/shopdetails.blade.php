@@ -223,12 +223,6 @@ $wislistProductId=array();
     </div>
 </div>
 
-
-<div class="sub_header_in sticky_header">
-    <div class="container">
-        {{-- <h1>{{__('message.shop_details_title')}}</h1> --}}
-    </div>
-</div>
 <!-- /Map -->
 <div class="loader" id="loader"></div>
 <div class="AJloader" id="AJloader"></div>
@@ -801,9 +795,9 @@ $wislistProductId=array();
                                         <input type="hidden" name="user_id" id="user_id" value="{{isset(Auth()->user()->id)?Auth()->user()->id:0}}">
                                         <a href="javascript:void(0);" title="Add to Wishlist" class="btn btn-style1 notranslate" productid="{{ $productID }}" onclick="addToWishList(this, <?php echo $productID ?>)">
                                             <?php if(!in_array($productID, $wislistProductId)){ ?>
-                                            <i class="fa fa-heart-o" aria-hidden="true"></i>
+                                            <i class="fa fa-heart-o" aria-hidden="true" style="color:#fff !important"></i>
                                             <?php }else{ ?>
-                                            <i class="fa fa-heart" aria-hidden="true"></i>
+                                            <i class="fa fa-heart" aria-hidden="true" style="color:#ff0000"></i>
                                             <?php } ?>
                                         </a>
 
@@ -878,6 +872,7 @@ $wislistProductId=array();
                                                     <i class="fab fa-youtube"></i> Video for this product
                                                     </a>
                                                 @endif
+                                                </br></br>
                                                 @if(!empty($suppliername) && !empty($suppliernumber))
                                                 <div class="pro-cod" style="border-top:none;">
                                                     <span class="p-code">
@@ -1292,10 +1287,12 @@ $wislistProductId=array();
         });
     @endif
 
+    var $productDetailMenu = $('#menu');
     $('.company_details_logo_img').on('click', function() {
-        $('.company_detail_menu').toggle();
+        $productDetailMenu.toggleClass('listing-detail-menu-hidden');
     });
     $('.btn_mobile').on('click', function() {
+        $productDetailMenu.removeClass('listing-detail-menu-hidden');
         $('.company_detail_menu').show();
     });
 
@@ -2184,7 +2181,6 @@ $wislistProductId=array();
     }
     .fa-heart-o:before {
         content: "\f08a";
-        color: #abaab0;
     }
     .modal {
         top: 75px;
@@ -2415,7 +2411,7 @@ a.btn_1.full-width.purchase, .btn_1.full-width.purchase {
 	@media (max-width: 768px) {
 
         .exzoom .exzoom_btn {
-            margin: -69px 0px 65px !important;
+            margin: -74px -5px 65px !important;
         }
         span.locally_text {
             width: 100% !important;
@@ -2477,9 +2473,7 @@ a.btn_1.full-width.purchase, .btn_1.full-width.purchase {
     .goog-te-gadget-simple .VIpgJd-ZVi9od-xl07Ob-lTBxed span {
         color: #2e2a2a;
     }
-    .fa-heart-o:before {
-        color: #ffffff;
-    }
+
     .modal-header {
         padding: 5px;
         border-bottom: none;

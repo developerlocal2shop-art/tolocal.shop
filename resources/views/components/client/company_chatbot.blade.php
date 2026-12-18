@@ -61,7 +61,7 @@
                 </svg>
             </button>
         </form>
-        <p class="company-chatbot-disclaimer">AI answers are based on this company's documents.</p>
+        <p class="company-chatbot-disclaimer">AI answers are based on this company's product catalog and uploaded documents.</p>
     </section>
 </div>
 
@@ -90,12 +90,79 @@
             if (sources && sources.length) {
                 var sourceMessage = document.createElement('p');
                 sourceMessage.className = 'company-chatbot-sources notranslate';
-                sourceMessage.textContent = `Sources: ${@json($data['mainDirectoryDetails']->title ?? 'This company')}`;
-                // sourceMessage.textContent = 'Sources: ' + sources.join(', ');
+                sourceMessage.textContent = 'Sources: ' + @json($data['mainDirectoryDetails']->title ?? 'This company');
                 messages.appendChild(sourceMessage);
             }
 
             messages.scrollTop = messages.scrollHeight;
+        }
+
+        function addProductCards(products) {
+            if (!Array.isArray(products) || products.length === 0) {
+                return;
+            }
+
+            var cards = document.createElement('div');
+            cards.className = 'company-chatbot-products';
+            cards.setAttribute('aria-label', 'Matching products');
+
+            products.forEach(function (product) {
+                if (!product || !product.name || !product.image_url) {
+                    return;
+                }
+
+                var imageUrl;
+                try {
+                    imageUrl = new URL(product.image_url, window.location.href);
+                } catch (error) {
+                    return;
+                }
+                if (imageUrl.protocol !== 'http:' && imageUrl.protocol !== 'https:') {
+                    return;
+                }
+
+                var card = document.createElement(product.url ? 'a' : 'div');
+                card.className = 'company-chatbot-product';
+                if (product.url) {
+                    var productUrl;
+                    try {
+                        productUrl = new URL(product.url, window.location.href);
+                    } catch (error) {
+                        return;
+                    }
+                    if (productUrl.origin !== window.location.origin) {
+                        return;
+                    }
+                    card.href = productUrl.href;
+                    card.target = '_blank';
+                    card.rel = 'noopener noreferrer';
+                }
+
+                var image = document.createElement('img');
+                image.src = imageUrl.href;
+                image.alt = product.name;
+                image.loading = 'lazy';
+                card.appendChild(image);
+
+                var name = document.createElement('span');
+                name.className = 'company-chatbot-product-name';
+                name.textContent = product.name;
+                card.appendChild(name);
+
+                if (product.price) {
+                    var price = document.createElement('span');
+                    price.className = 'company-chatbot-product-price';
+                    price.textContent = product.price;
+                    card.appendChild(price);
+                }
+
+                cards.appendChild(card);
+            });
+
+            if (cards.childElementCount > 0) {
+                messages.appendChild(cards);
+                messages.scrollTop = messages.scrollHeight;
+            }
         }
 
         function setOpen(isOpen) {
@@ -140,6 +207,11 @@
                     },
                     body: JSON.stringify({ message: question })
                 });
+
+                if (response.status === 419) {
+                    throw new Error('Your session has expired. Please refresh the page and try again.');
+                }
+
                 var result = await response.json();
 
                 if (!response.ok) {
@@ -148,6 +220,7 @@
 
                 typing.remove();
                 addMessage(result.answer, 'assistant', result.sources);
+                addProductCards(result.products);
             } catch (error) {
                 typing.remove();
                 addMessage(error.message || 'Unable to send your question. Please try again.', 'assistant');

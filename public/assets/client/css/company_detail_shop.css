@@ -612,19 +612,27 @@ div#listing_banner .hero_in {
 }
 
 #listing_banner .listing-banner-caption h2 {
-    margin: 0 0 8px;
-    color: #fff;
-    font-size: clamp(24px, 3vw, 40px);
+    margin: 0px -10px;
+    color: #ffffff;
+    font-size: clamp(10px, 2vw, 17px);
     font-weight: 700;
     line-height: 1.15;
-    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+    text-shadow: 0 10px 10px rgba(0, 0, 0, 0.4);
+    background: linear-gradient(transparent, rgba(26, 33, 43, 35.84));
+    padding: 5px;
+    border-radius: 2%;
+}
+
+#listing_banner.owl-carousel .owl-item {
+    float: left;
+    box-sizing: border-box;
 }
 
 #listing_banner .listing-banner-caption p {
     max-width: 760px;
     margin: 0;
     color: rgba(255, 255, 255, 0.94);
-    font-size: clamp(14px, 1.35vw, 18px);
+    font-size: clamp(14px, 1.99vw, 10px);
     line-height: 1.55;
     text-shadow: 0 1px 5px rgba(0, 0, 0, 0.55);
 }
@@ -7237,6 +7245,58 @@ div#company_imp_tags_div span a {
     border-radius: 15px 15px 5px 15px;
     background: #e8f0fc;
     color: #203b65;
+}
+
+#company-chatbot .company-chatbot-products {
+    display: grid;
+    align-self: stretch;
+    width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin: 2px 0 6px;
+}
+
+#company-chatbot .company-chatbot-product {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid #e1e7f0;
+    border-radius: 10px;
+    background: #fff;
+    color: #273449;
+    font-size: 11px;
+    line-height: 1.4;
+    text-decoration: none;
+}
+
+#company-chatbot .company-chatbot-product:hover {
+    border-color: #9fb3d0;
+    color: #203b65;
+    text-decoration: none;
+}
+
+#company-chatbot .company-chatbot-product img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    background: #f6f8fc;
+}
+
+#company-chatbot .company-chatbot-product span {
+    display: -webkit-box;
+    overflow: hidden;
+    padding: 6px 7px;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+#company-chatbot .company-chatbot-product .company-chatbot-product-price {
+    display: block;
+    padding-top: 0;
+    color: #203b65;
+    font-weight: 600;
 }
 
 #company-chatbot .company-chatbot-sources {

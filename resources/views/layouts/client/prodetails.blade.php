@@ -1,18 +1,18 @@
 <!DOCTYPE html>
 <html lang="en">
-    
+
     @include('includes.client.head')
 
     <body>
     <div id="page">
         <!-- Header -->
-        <header class="header menu_fixed">
+        <header class="header listing-detail-header">
 
         <div class="google_translate_mobile">
             <b id="google_translate_element_mobile"></b>
         </div>
         <div id="logo">
-        </div> 
+        </div>
 
         <x-ClientmenuProDetail :mainProductDetails="$data['productDetails']"/>
         </header>
@@ -22,5 +22,5 @@
 
           <x-CClientfooter/>
     </body>
-    
+
 </html>

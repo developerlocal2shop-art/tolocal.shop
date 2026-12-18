@@ -25,6 +25,10 @@
         .listing-contact-intro {
             --listing-contact-accent: {{ $data['mainDirectoryDetails']->company_color ?: '#2f4a7c' }};
         }
+        #listing_banner.owl-carousel .owl-item {
+            border-right: 2px solid {{ $data['mainDirectoryDetails']->company_color ?: '#2f4a7c' }};
+            border-left: 2px solid {{ $data['mainDirectoryDetails']->company_color ?: '#2f4a7c' }};
+        }
         .listing-shopping-cards {
             --shopping-card-accent: {{ $data['mainDirectoryDetails']->company_color ?: '#2f4a7c' }};
         }
@@ -613,9 +617,7 @@
         <div class="col-md-5 schedule-info-column">
             <?php
             $totalpublicschedule = count($data['publicScheduleData']);
-
             $totalexceptionschedule = count($data['exceptionScheduleData']);
-            //dd($totalexceptionschedule);
             ?>
             <nav class="secondary_nav sticky_horizontal_2 sticky-listingdetails-header" style="background: #f8f8f8;">
                 <div class="container-fluid">
@@ -862,11 +864,8 @@
                         <?php } ?>
 
                     </ul>
-
                 </div>
-
             </nav>
-
         </div>
 
         <div class="col-md-1">
@@ -4148,7 +4147,7 @@
     }
 </style>
 
-    @if($chatbotEnabled && $hasChatbotDocuments)
+    @if($chatbotEnabled && ($hasChatbotDocuments || $hasChatbotProducts))
         @include('components.client.company_chatbot', [
             'companyId' => $data['mainDirectoryDetails']->id,
         ])
